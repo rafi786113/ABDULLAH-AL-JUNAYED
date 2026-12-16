@@ -3,34 +3,73 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X,
-  Sparkles,
-  BookOpen,
   BookMarked,
   Languages,
   Layers,
   ChevronRight,
+  ChevronLeft,
+  ChevronDown,
+  ChevronUp,
   Table,
   Compass,
-  Info,
   Clock,
   CloudSun,
   MessageSquare,
+  History,
+  Trash2,
+  Star,
+  GitBranch,
+  FileText,
+  Volume2,
+  ArrowRight,
+  HelpCircle,
+  BookmarkCheck,
+  Check,
+  Wifi,
+  Globe,
+  UserCircle2,
+  ShieldCheck,
+  Users,
+  Crown,
+  RefreshCw,
+  Image as ImageIcon,
+  LayoutGrid,
+  Bell,
 } from 'lucide-react';
 import { ExplanationLanguage } from '../types/grammar';
+import type { AppRatingSummary } from '../types/rating';
 import { AppLogoIcon } from './AppLogo';
+import { UploadedBookOpenIcon } from './UploadedBookOpenIcon';
+import { useAuth } from '../contexts/AuthContext';
+import {
+  isApkEnvironment,
+  getConfiguredServerBase,
+  setConfiguredServerBase,
+  DEFAULT_CLOUD_APP_URL,
+} from '../utils/apkFetchBridge';
+import {
+  getAnalysisHistory,
+  deleteHistoryItem,
+  clearAnalysisHistory,
+  AnalysisHistoryItem,
+} from '../utils/analysisHistory';
 
 export type AppFeatureMode =
+  | 'home'
   | 'grammar'
   | 'quran'
   | 'bukhari'
   | 'muslim'
   | 'translate'
+  | 'names99'
+  | 'wallpapers'
   | 'salat'
   | 'compass'
   | 'weather'
+  | 'notifications'
   | 'contact';
 
 interface NavigationDrawerProps {
@@ -43,191 +82,17 @@ interface NavigationDrawerProps {
   onOpenAbwabModal: () => void;
   onOpenTasreefModal?: () => void;
   hasTasreef: boolean;
+  onSelectHistoryItem?: (item: AnalysisHistoryItem) => void;
+  onOpenIntroModal?: () => void;
+  ratingsSummary?: AppRatingSummary | null;
+  onOpenReviewsModal?: () => void;
+  onOpenAccountModal?: () => void;
+  onOpenWidgetModal?: () => void;
 }
 
-interface FeatureItem {
-  id: AppFeatureMode;
-  titleBn: string;
-  titleEn: string;
-  titleAr: string;
-  badgeBn: string;
-  badgeEn: string;
-  badgeAr: string;
-  descBn: string;
-  descEn: string;
-  descAr: string;
-  statsBn: string;
-  statsEn: string;
-  statsAr: string;
-  icon: React.ComponentType<{ className?: string }>;
-  accentColor: string;
-  badgeColor: string;
-}
-
-const FEATURES: FeatureItem[] = [
-  {
-    id: 'grammar',
-    titleBn: 'নাহু ও সরফ ব্যাকরণ ইঞ্জিন',
-    titleEn: 'Sarf & Nahw Grammar Engine',
-    titleAr: 'تحليل النحو والصرف والتركيب',
-    badgeBn: 'তাহকীক ও তারকীব',
-    badgeEn: 'Tahqiq & Tarkib',
-    badgeAr: 'تحقيق وإعراب',
-    descBn: 'শব্দের ৭টি অনুষঙ্গ (সিগাহ, বহস, বাব, মাসদার, মাদ্দা, জিনস, অর্থ), জুমলাহর তারকীব ও শানে নুযূল।',
-    descEn: 'Comprehensive word-level morphology (Sighah, Bahath, Baab, Masdar, Root, Jins), clause Tarkib, and Asbab al-Nuzul.',
-    descAr: 'تحليل صرفي دقيق (الصيغة، البحث، الباب، المصدر، المادة، الجنس) مع الإعراب التفصيلي وأسباب النزول.',
-    statsBn: 'দারসে নিজামী পদ্ধতি',
-    statsEn: 'Classical Scholarly Method',
-    statsAr: 'منهج علمي رصين',
-    icon: Sparkles,
-    accentColor: 'from-amber-500/20 to-amber-600/10 border-amber-500/30 text-amber-400 group-hover:border-amber-400',
-    badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-  },
-  {
-    id: 'quran',
-    titleBn: 'পবিত্র কুরআনুল কারীম',
-    titleEn: 'The Holy Quran Explorer',
-    titleAr: 'القرآن الكريم والتفسير',
-    badgeBn: '১১৪টি পূর্ণাঙ্গ সূরা',
-    badgeEn: '114 Surahs',
-    badgeAr: '١١٤ سورة كريمة',
-    descBn: 'উসমানী লিপি, প্রামাণ্য বাংলা ও ইংরেজি অর্থ, অডিও তিলাওয়াত এবং ১-ক্লিকে সরাসরি ব্যাকরণ ও শানে নুযূল।',
-    descEn: 'Full 114 Surahs in Uthmani calligraphy, English & Bengali translations, audio recital, and 1-click grammatical breakdown.',
-    descAr: 'المصحف الشريف بالرسم العثماني مع الترجمة والتلاوة الصوتية والتحليل النحوي والصرفي المباشر لكل آية.',
-    statsBn: '৬,২৩৬ আয়াত • ৩০ পারা',
-    statsEn: '6,236 Ayahs • 30 Juz',
-    statsAr: '٦٢٣٦ آية • ٣٠ جزءاً',
-    icon: BookOpen,
-    accentColor: 'from-emerald-500/20 to-emerald-600/10 border-emerald-500/30 text-emerald-400 group-hover:border-emerald-400',
-    badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-  },
-  {
-    id: 'bukhari',
-    titleBn: 'সহীহ আল-বুখারী',
-    titleEn: 'Sahih al-Bukhari',
-    titleAr: 'صحيح البخاري',
-    badgeBn: '৯৭টি কিতাব',
-    badgeEn: '97 Books',
-    badgeAr: '٩٧ كتاباً',
-    descBn: 'ইমাম বুখারী (রহ.) সংকলিত বিশুদ্ধতম হাদিসের আরবি মতন, বাংলা অনুবাদ, হাদিস নম্বর ও শব্দবিশ্লেষণ।',
-    descEn: 'Authentic prophetic traditions compiled by Imam Bukhari with pristine Arabic Matn, translations, and grammatical insight.',
-    descAr: 'الجامع المسند الصحيح للإمام البخاري بنصه العربي المعتمد والترجمة مع التفكيك اللغوي والإعراب.',
-    statsBn: '৭,৫৬৩+ বিশুদ্ধ হাদিস',
-    statsEn: '7,563+ Hadiths',
-    statsAr: '٧٥٦٣+ حديث شريف',
-    icon: BookMarked,
-    accentColor: 'from-indigo-500/20 to-indigo-600/10 border-indigo-500/30 text-indigo-400 group-hover:border-indigo-400',
-    badgeColor: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
-  },
-  {
-    id: 'muslim',
-    titleBn: 'সহীহ মুসলিম',
-    titleEn: 'Sahih Muslim',
-    titleAr: 'صحيح مسلم',
-    badgeBn: '৫৬টি কিতাব',
-    badgeEn: '56 Books',
-    badgeAr: '٥٦ كتاباً',
-    descBn: 'ইমাম মুসলিম (রহ.) সংকলিত সহীহ হাদিসগ্রন্থের অধ্যায়ভিত্তিক পাঠ, অনুবাদ ও সরাসরি ব্যাকরণিক তাহকীক।',
-    descEn: 'All chapters of Sahih Muslim with authentic Arabic text, translations, and instant morphological analysis.',
-    descAr: 'صحيح الإمام مسلم بن الحجاج بنصوصه الشريفة وبواباته المعتمدة مع أدوات التحقيق النحوي.',
-    statsBn: '৭,৪০০+ প্রামাণ্য হাদিস',
-    statsEn: '7,400+ Hadiths',
-    statsAr: '٧٤٠٠+ حديث شريف',
-    icon: Layers,
-    accentColor: 'from-cyan-500/20 to-cyan-600/10 border-cyan-500/30 text-cyan-400 group-hover:border-cyan-400',
-    badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-  },
-  {
-    id: 'translate',
-    titleBn: 'বাংলা অনুবাদ স্টুডিও',
-    titleEn: 'Translation Studio',
-    titleAr: 'استوديو الترجمة الفورية',
-    badgeBn: 'Google Translate আদলে',
-    badgeEn: 'Dual-Pane Studio',
-    badgeAr: 'ترجمة دقيقة',
-    descBn: 'কুরআনিক ও সাহিত্যিক আরবি থেকে নিখুঁত ভাবার্থ, দ্রুত কপি এবং তাৎক্ষণিক ব্যাকরণিক লিঙ্কিং।',
-    descEn: 'Instant scholarly Arabic translation to Bengali and English with real-time bidirectional cross-analysis.',
-    descAr: 'ترجمة فورية بليغة من وإلى اللغة العربية مع إمكانية التحويل المباشر لمحرك التحليل النحوي.',
-    statsBn: 'দ্বিভাষিক অনুবাদক',
-    statsEn: 'Scholarly Translation',
-    statsAr: 'ترجمة لغوية متقنة',
-    icon: Languages,
-    accentColor: 'from-blue-500/20 to-blue-600/10 border-blue-500/30 text-blue-400 group-hover:border-blue-400',
-    badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-  },
-  {
-    id: 'salat',
-    titleBn: 'সালাতের সময়সূচি',
-    titleEn: 'Salat Prayer Times',
-    titleAr: 'مواقيت الصلاة الدقيقة',
-    badgeBn: 'লোকেশন অনুযায়ী',
-    badgeEn: 'Precise GPS',
-    badgeAr: 'حسب موقعك',
-    descBn: 'বর্তমান অবস্থান ও জিপিএস স্থানাঙ্কের ওপর ভিত্তি করে ফজর, যোহর, আসর, মাগরিব, ইশা ও তাহাজ্জুদের সঠিক সময়।',
-    descEn: 'Astronomically calculated prayer times with next prayer countdown, Hanafi & Standard Asr, and Tahajjud indicator.',
-    descAr: 'حساب فلكي دقيق لأوقات الصلوات الخمس والشروق وثلث الليل الأخير بناءً على موقعك الجغرافي.',
-    statsBn: 'দৈনিক ৫ ওয়াক্ত + তাহাজ্জুদ',
-    statsEn: 'Daily 5 Prayers + Tahajjud',
-    statsAr: 'الصلوات الخمس وقيام الليل',
-    icon: Clock,
-    accentColor: 'from-amber-500/20 to-orange-600/10 border-amber-500/30 text-amber-400 group-hover:border-amber-400',
-    badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-  },
-  {
-    id: 'compass',
-    titleBn: 'কিবলা কম্পাস',
-    titleEn: 'Qibla Compass',
-    titleAr: 'بوصلة القبلة الشريفة',
-    badgeBn: 'সরাসরি কাবার দিক',
-    badgeEn: 'Kaaba Alignment',
-    badgeAr: 'اتجاه الكعبة',
-    descBn: 'ফোনের সেন্সর ও জিপিএস ব্যবহার করে পবিত্র কাবার সঠিক কোণ (ডিগ্রি), দূরত্ব এবং কিবলামুখী হওয়ার ভাইব্রেশন এলার্ট।',
-    descEn: 'Accurate Qibla direction dial with live phone sensor compass, Kaaba angle, and haptic feedback when aligned.',
-    descAr: 'تحديد دقيق لزاوية القبلة والمسافة إلى مكة المكرمة مع مؤشر محاذاة الكعبة المشرفة وتنبيه الاهتزاز.',
-    statsBn: 'সঠিক কিবলা অ্যালাইনমেন্ট',
-    statsEn: 'Precise Kaaba Bearing',
-    statsAr: 'محاذاة دقيقة للكعبة',
-    icon: Compass,
-    accentColor: 'from-amber-500/20 to-yellow-600/10 border-amber-500/30 text-amber-400 group-hover:border-amber-400',
-    badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-  },
-  {
-    id: 'weather',
-    titleBn: 'আবহাওয়া পূর্বাভাস',
-    titleEn: 'Precise Weather',
-    titleAr: 'الطقس المباشر',
-    badgeBn: 'লাইভ আবহাওয়া',
-    badgeEn: 'Live Forecast',
-    badgeAr: 'توقعات فورية',
-    descBn: 'বর্তমান তাপমাত্রাসহ ২৪ ঘণ্টার আবহাওয়া, বৃষ্টিপাত, বাতাসের গতি ও সালাতের জন্য প্রস্তুতিমূলক আবহাওয়া বার্তা।',
-    descEn: 'Real-time temperature, humidity, wind, 24-hour slider, and 7-day outlook tailored to your location.',
-    descAr: 'درجات الحرارة الحالية، الرطوبة، سرعة الرياح، وتوقعات ٢٤ ساعة و٧ أيام لموقعك الحالي.',
-    statsBn: 'লাইভ ডেটা ও ৭ দিনের চিত্র',
-    statsEn: 'Live Weather & 7-Day Outlook',
-    statsAr: 'بيانات حية وتوقعات أسبوعية',
-    icon: CloudSun,
-    accentColor: 'from-sky-500/20 to-blue-600/10 border-sky-500/30 text-sky-400 group-hover:border-sky-400',
-    badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
-  },
-  {
-    id: 'contact',
-    titleBn: 'পরামর্শ ও মতামত (Contact Us)',
-    titleEn: 'Advice & Contact Us',
-    titleAr: 'النصائح والملاحظات للتطوير',
-    badgeBn: 'সরাসরি ডেভেলপারকে',
-    badgeEn: 'Direct Feedback',
-    badgeAr: 'تواصل مباشر',
-    descBn: 'অ্যাপকে আরও সমৃদ্ধ করতে আপনার নাম ও মূল্যবান পরামর্শ সরাসরি rafi786113@gmail.com ঠিকানায় পাঠান।',
-    descEn: 'Share your advices, ideas, and suggestions directly with our team at rafi786113@gmail.com.',
-    descAr: 'شاركنا نصائحك واقتراحاتك لتطوير المنصة لتصل رسالتك مباشرة إلى المشرفين.',
-    statsBn: 'সরাসরি rafi786113@gmail.com',
-    statsEn: 'Direct to rafi786113@gmail.com',
-    statsAr: 'مباشرة إلى rafi786113@gmail.com',
-    icon: MessageSquare,
-    accentColor: 'from-rose-500/20 to-amber-600/10 border-rose-500/30 text-rose-400 group-hover:border-rose-400',
-    badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-  },
-];
+const BookEmojiIcon: React.FC<{ className?: string }> = () => (
+  <span className="text-base select-none leading-none">📚</span>
+);
 
 export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   isOpen,
@@ -239,11 +104,95 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   onOpenAbwabModal,
   onOpenTasreefModal,
   hasTasreef,
+  onSelectHistoryItem,
+  ratingsSummary,
+  onOpenReviewsModal,
+  onOpenAccountModal,
+  onOpenWidgetModal,
 }) => {
+  const {
+    user: authUser,
+    profile: authProfile,
+    isOwnerAccount,
+    ownerAccountStats,
+    ownerStatsLoading,
+    ownerStatsError,
+    fetchOwnerAccountStats,
+  } = useAuth();
   const isEn = language === 'en';
   const isAr = language === 'ar';
+  const isBn = language === 'bn';
 
-  // Close on ESC key
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [stripHoveredKey, setStripHoveredKey] = useState<string | null>(null);
+  const [showOwnerAccountsList, setShowOwnerAccountsList] = useState<boolean>(false);
+
+  const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({
+    grammar: true,
+    quran: true,
+    hadith: true,
+    tools: false,
+    history: false,
+    settings: false,
+  });
+
+  const toggleCategory = (cat: string) => {
+    setOpenCategories((prev) => ({ ...prev, [cat]: !prev[cat] }));
+  };
+
+  const [historyItems, setHistoryItems] = useState<AnalysisHistoryItem[]>([]);
+  const isApk = isApkEnvironment();
+  const [serverUrlInput, setServerUrlInput] = useState<string>(() => getConfiguredServerBase());
+  const [serverSavedFeedback, setServerSavedFeedback] = useState<boolean>(false);
+
+  useEffect(() => {
+    const refresh = () => setHistoryItems(getAnalysisHistory());
+    if (isOpen) {
+      refresh();
+      setIsExpanded(false);
+      setStripHoveredKey(null);
+      if (isOwnerAccount) {
+        void fetchOwnerAccountStats();
+      }
+    }
+    window.addEventListener('noor_history_updated', refresh);
+    return () => window.removeEventListener('noor_history_updated', refresh);
+  }, [isOpen, isOwnerAccount, fetchOwnerAccountStats]);
+
+  const handleDeleteHistory = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    const updated = deleteHistoryItem(id);
+    setHistoryItems(updated);
+  };
+
+  const handleClearAllHistory = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    clearAnalysisHistory();
+    setHistoryItems([]);
+  };
+
+  const handleSelectHistory = (item: AnalysisHistoryItem) => {
+    if (onSelectHistoryItem) {
+      onSelectHistoryItem(item);
+    }
+    onClose();
+  };
+
+  const formatTimeAgo = (timestamp: number) => {
+    const diff = Math.floor((Date.now() - timestamp) / 1000);
+    if (diff < 60) return isEn ? 'Just now' : isAr ? 'الآن' : 'এইমাত্র';
+    if (diff < 3600) {
+      const mins = Math.floor(diff / 60);
+      return isEn ? `${mins}m ago` : isAr ? `منذ ${mins} د` : `${mins} মি. আগে`;
+    }
+    if (diff < 86400) {
+      const hours = Math.floor(diff / 3600);
+      return isEn ? `${hours}h ago` : isAr ? `منذ ${hours} س` : `${hours} ঘণ্টা আগে`;
+    }
+    const days = Math.floor(diff / 86400);
+    return isEn ? `${days}d ago` : isAr ? `منذ ${days} ي` : `${days} দিন আগে`;
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -264,294 +213,1401 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex">
-      {/* Backdrop */}
+      {/* Clean Dim Backdrop (avoids GPU-heavy full-screen blur over WebGL canvas) */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-[#14241F]/50 transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Drawer Panel */}
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Application Navigation and Features"
-        className="relative ml-0 mr-auto w-full max-w-md bg-[#090d16] border-r border-slate-800 shadow-2xl flex flex-col h-full z-10 overflow-hidden transform transition-transform animate-in slide-in-from-left duration-250"
-      >
-        {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 bg-[#0c111e] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <AppLogoIcon size="md" />
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-amiri text-2xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-400" dir="rtl">
-                  نور
-                </span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium">
-                  {isEn ? 'Feature Hub' : isAr ? 'مركز الميزات' : 'ফিচার হাব'}
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400">
-                {isEn
-                  ? 'Quran, Hadith, Arabic Grammar & Translation Platform'
-                  : isAr
-                  ? 'منصة القرآن الكريم والحديث النبوي وعلوم العربية'
-                  : 'কুরআন, হাদিস, আরবি ব্যাকরণ ও অনুবাদ কেন্দ্র'}
-              </p>
+      {/* STAGE 1: FIRST STRIP VIEW */}
+      {!isExpanded && (
+        <aside
+          role="navigation"
+          aria-label="Navigation Strip"
+          className="relative ml-0 mr-auto w-[72px] sm:w-[76px] bg-[#FAF3E3] border-r border-[#E6DAC0] shadow-xl flex flex-col items-center justify-between py-4 h-full z-10 select-none animate-in slide-in-from-left duration-200"
+        >
+          {/* Top Section: Logo + ( > ) Expand */}
+          <div className="flex flex-col items-center gap-3 w-full px-2 shrink-0">
+            <div
+              className="p-1 rounded-xl bg-[#FCFBF4] border border-[#E6DAC0] shadow-sm cursor-pointer hover:border-[#0F3D34]/40 transition-colors"
+              onClick={() => setIsExpanded(true)}
+              title={isEn ? 'Noor App' : 'নূর অ্যাপ'}
+            >
+              <AppLogoIcon size="sm" />
             </div>
+
+            <button
+              type="button"
+              onClick={() => setIsExpanded(true)}
+              className="w-8 h-8 rounded-full bg-[#FCFBF4] hover:bg-[#0F3D34] text-[#0F3D34] hover:text-white border border-[#E0D2B4] flex items-center justify-center transition-all cursor-pointer shadow-sm group active:scale-95"
+              title={isEn ? 'Expand Full Navigation' : isAr ? 'توسيع القائمة' : 'পূর্ণ নেভিগেশন ভিউ খুলুন (>)'}
+              aria-label="Expand navigation view"
+            >
+              <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+            </button>
+
+            <div className="w-8 h-[1px] bg-[#E4D7BC] my-0.5" />
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/80 transition-colors cursor-pointer"
-            aria-label="Close menu"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-6">
-          {/* Section: Main Features List */}
-          <div>
-            <div className="flex items-center justify-between mb-3 px-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <Compass className="w-3.5 h-3.5 text-amber-400" />
-                <span>
-                  {isEn
-                    ? 'Application Features'
-                    : isAr
-                    ? 'أقسام المنصة الرئيسية'
-                    : 'প্রধান ফিচারসমূহ'}
-                </span>
-              </span>
-              <span className="text-[11px] text-slate-500 font-mono">
-                {isEn ? '5 Modules' : isAr ? '٥ أقسام' : '৫টি মডিউল'}
-              </span>
-            </div>
-
-            <div className="space-y-2.5">
-              {FEATURES.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeMode === item.id;
-
-                const title = isEn ? item.titleEn : isAr ? item.titleAr : item.titleBn;
-                const badge = isEn ? item.badgeEn : isAr ? item.badgeAr : item.badgeBn;
-                const desc = isEn ? item.descEn : isAr ? item.descAr : item.descBn;
-                const stats = isEn ? item.statsEn : isAr ? item.statsAr : item.statsBn;
-
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      onSelectFeature(item.id);
-                      onClose();
-                    }}
-                    className={`w-full text-left p-3.5 rounded-xl border transition-all group flex items-start gap-3.5 cursor-pointer relative overflow-hidden ${
-                      isActive
-                        ? 'bg-slate-800/90 border-amber-500 shadow-lg shadow-amber-500/10'
-                        : 'bg-slate-900/60 hover:bg-slate-800/60 border-slate-800/80 hover:border-slate-700'
-                    }`}
-                  >
-                    {/* Active Indicator Bar */}
-                    {isActive && (
-                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-amber-400 to-amber-600" />
-                    )}
-
-                    <div
-                      className={`w-10 h-10 rounded-xl bg-gradient-to-br flex items-center justify-center shrink-0 border transition-all ${item.accentColor}`}
-                    >
-                      <Icon className="w-5 h-5" />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1 mb-1">
-                        <span className="text-sm font-bold text-slate-100 group-hover:text-amber-300 transition-colors">
-                          {title}
-                        </span>
-                        <span
-                          className={`text-[10px] px-2 py-0.5 rounded-full border font-mono font-medium shrink-0 ${item.badgeColor}`}
-                        >
-                          {badge}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-1.5">
-                        {desc}
-                      </p>
-
-                      <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono">
-                        <span>{stats}</span>
-                        <span className="text-amber-400 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5 font-sans">
-                          {isEn ? 'Open' : isAr ? 'فتح' : 'খুলুন'}{' '}
-                          <ChevronRight className="w-3 h-3" />
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Section: Auxiliary Scholarly Tools */}
-          <div className="pt-2 border-t border-slate-800/80">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-3 px-1">
-              <Layers className="w-3.5 h-3.5 text-indigo-400" />
-              <span>
-                {isEn
-                  ? 'Scholarly Tools & References'
-                  : isAr
-                  ? 'الأدوات والمراجع اللغوية'
-                  : 'সহায়ক সরঞ্জাম'}
-              </span>
-            </span>
-
-            <div className="grid grid-cols-1 gap-2">
+          {/* Middle Section: Icon Rail */}
+          <div className="flex-1 flex flex-col items-center gap-2.5 w-full px-2 py-2 overflow-y-auto no-scrollbar">
+            {/* Grammar & Morphology */}
+            <div
+              className="relative shrink-0"
+              onMouseEnter={() => setStripHoveredKey('grammar')}
+              onMouseLeave={() => setStripHoveredKey(null)}
+            >
               <button
                 type="button"
                 onClick={() => {
-                  onOpenAbwabModal();
+                  onSelectFeature('grammar');
                   onClose();
                 }}
-                className="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/60 border border-slate-800/80 hover:border-slate-700 text-left cursor-pointer transition-all group"
+                className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                  activeMode === 'grammar'
+                    ? 'bg-[#0F3D34] text-white shadow-sm'
+                    : 'bg-[#FCFBF4] hover:bg-[#F3E9D2] text-[#182420] border border-[#E6DAC0]'
+                }`}
+                title={isBn ? 'নাহু ও সরফ ব্যাকরণ' : 'Sarf & Nahw Grammar'}
               >
-                <div className="flex items-center gap-2.5">
-                  <BookMarked className="w-4 h-4 text-amber-400" />
-                  <div>
-                    <span className="text-xs font-bold text-slate-200 group-hover:text-amber-300 block">
-                      {isEn
-                        ? 'Classical Abwab Encyclopedia (39 Doors)'
-                        : isAr
-                        ? 'موسوعة أبواب الصرف (٣٩ باباً)'
-                        : '৩৯টি আরবি আবওয়াব বিশ্বকোষ'}
-                    </span>
-                    <span className="text-[11px] text-slate-400">
-                      {isEn
-                        ? 'Complete catalog of Thulathi Mujarrad & Mazid Fih verb paradigms'
-                        : isAr
-                        ? 'دليل أوزان الأفعال المجردة والمزيدة ومعانيها'
-                        : 'সুলাসী মুজাররাদ ও মাযীদ ফীহ এর পূর্ণাঙ্গ ওযন ও বাবের তালিকা'}
+                <BookEmojiIcon />
+              </button>
+
+              {stripHoveredKey === 'grammar' && (
+                <div className="absolute left-full ml-3 top-0 z-50 min-w-[220px] bg-[#FCFBF4] border border-[#E6DAC0] rounded-2xl p-3 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+                  <span className="text-[10px] uppercase font-bold text-[#0F3D34] tracking-wider font-bengali block mb-2 px-1">
+                    {isBn ? 'নাহু ও সরফ ব্যাকরণ' : 'Sarf & Nahw Grammar'}
+                  </span>
+                  <div className="relative pl-3 border-l-2 border-[#E0D3B7] space-y-1.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('grammar');
+                        onClose();
+                      }}
+                      className="relative block text-left text-[#2A3934] hover:text-[#0F3D34] font-medium py-0.5 cursor-pointer"
+                    >
+                      <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-[1px] bg-[#D5C6A5]" />
+                      {isBn ? 'ঐতিহ্যবাহী তারকীব বৃক্ষ' : 'Classical Tarkib Tree'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('grammar');
+                        onClose();
+                      }}
+                      className="relative block text-left text-[#2A3934] hover:text-[#0F3D34] font-medium py-0.5 cursor-pointer"
+                    >
+                      <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-[1px] bg-[#D5C6A5]" />
+                      {isBn ? 'শব্দভিত্তিক তাহকীক ও ইরাব' : 'Word Morphology & Irab'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onOpenAbwabModal();
+                        onClose();
+                      }}
+                      className="relative block text-left text-[#2A3934] hover:text-[#0F3D34] font-medium py-0.5 cursor-pointer"
+                    >
+                      <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-[1px] bg-[#D5C6A5]" />
+                      {isBn ? '৩৯টি আবওয়াব বিশ্বকোষ' : '39 Abwab Encyclopedia'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Holy Quran */}
+            <div
+              className="relative shrink-0"
+              onMouseEnter={() => setStripHoveredKey('quran')}
+              onMouseLeave={() => setStripHoveredKey(null)}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectFeature('quran');
+                  onClose();
+                }}
+                className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                  activeMode === 'quran'
+                    ? 'bg-[#0F3D34] text-white shadow-sm'
+                    : 'bg-[#FCFBF4] hover:bg-[#F3E9D2] text-[#0F3D34] border border-[#E6DAC0]'
+                }`}
+                title={isBn ? 'পবিত্র কুরআনুল কারীম' : 'The Holy Quran'}
+              >
+                <UploadedBookOpenIcon className="w-7 h-7" />
+              </button>
+
+              {stripHoveredKey === 'quran' && (
+                <div className="absolute left-full ml-3 top-0 z-50 min-w-[210px] bg-[#FCFBF4] border border-[#E6DAC0] rounded-2xl p-3 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+                  <span className="text-[10px] uppercase font-bold text-[#0F3D34] tracking-wider font-bengali block mb-2 px-1">
+                    {isBn ? 'পবিত্র কুরআনুল কারীম' : 'The Holy Quran'}
+                  </span>
+                  <div className="relative pl-3 border-l-2 border-[#E0D3B7] space-y-1.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('quran');
+                        onClose();
+                      }}
+                      className="relative block text-left text-[#2A3934] hover:text-[#0F3D34] font-medium py-0.5 cursor-pointer"
+                    >
+                      <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-[1px] bg-[#D5C6A5]" />
+                      {isBn ? '১১৪টি পূর্ণাঙ্গ সূরা ও অনুবাদ' : '114 Surahs Explorer'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('quran');
+                        onClose();
+                      }}
+                      className="relative block text-left text-[#2A3934] hover:text-[#0F3D34] font-medium py-0.5 cursor-pointer"
+                    >
+                      <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-[1px] bg-[#D5C6A5]" />
+                      {isBn ? 'প্রখ্যাত কারীগণের তিলাওয়াত' : 'Audio Recitations'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Sahih Hadiths */}
+            <div
+              className="relative shrink-0"
+              onMouseEnter={() => setStripHoveredKey('hadith')}
+              onMouseLeave={() => setStripHoveredKey(null)}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectFeature('bukhari');
+                  onClose();
+                }}
+                className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                  activeMode === 'bukhari' || activeMode === 'muslim'
+                    ? 'bg-[#0F3D34] text-white shadow-sm'
+                    : 'bg-[#FCFBF4] hover:bg-[#F3E9D2] text-[#0F3D34] border border-[#E6DAC0]'
+                }`}
+                title={isBn ? 'সহীহ হাদিস ভাণ্ডার' : 'Hadith Collections'}
+              >
+                <BookMarked className="w-5 h-5" />
+              </button>
+
+              {stripHoveredKey === 'hadith' && (
+                <div className="absolute left-full ml-3 top-0 z-50 min-w-[200px] bg-[#FCFBF4] border border-[#E6DAC0] rounded-2xl p-3 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+                  <span className="text-[10px] uppercase font-bold text-[#0F3D34] tracking-wider font-bengali block mb-2 px-1">
+                    {isBn ? 'সহীহ হাদিস ভাণ্ডার' : 'Hadith Collections'}
+                  </span>
+                  <div className="relative pl-3 border-l-2 border-[#E0D3B7] space-y-1.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('bukhari');
+                        onClose();
+                      }}
+                      className="relative block text-left text-[#2A3934] hover:text-[#0F3D34] font-medium py-0.5 cursor-pointer"
+                    >
+                      <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-[1px] bg-[#D5C6A5]" />
+                      {isBn ? 'সহীহ আল-বুখারী (৯৭ কিতাব)' : 'Sahih al-Bukhari'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('muslim');
+                        onClose();
+                      }}
+                      className="relative block text-left text-[#2A3934] hover:text-[#0F3D34] font-medium py-0.5 cursor-pointer"
+                    >
+                      <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-[1px] bg-[#D5C6A5]" />
+                      {isBn ? 'সহীহ মুসলিম (৫৬ কিতাব)' : 'Sahih Muslim'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Daily Tools */}
+            <div
+              className="relative shrink-0"
+              onMouseEnter={() => setStripHoveredKey('tools')}
+              onMouseLeave={() => setStripHoveredKey(null)}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectFeature('salat');
+                  onClose();
+                }}
+                className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                  activeMode === 'salat' || activeMode === 'compass' || activeMode === 'weather' || activeMode === 'notifications'
+                    ? 'bg-[#0F3D34] text-white shadow-sm'
+                    : 'bg-[#FCFBF4] hover:bg-[#F3E9D2] text-[#B47D1E] border border-[#E6DAC0]'
+                }`}
+                title={isBn ? 'দৈনন্দিন আমল ও কিবলা' : 'Daily Worship & Tools'}
+              >
+                <Compass className="w-5 h-5" />
+              </button>
+
+              {stripHoveredKey === 'tools' && (
+                <div className="absolute left-full ml-3 top-0 z-50 min-w-[200px] bg-[#FCFBF4] border border-[#E6DAC0] rounded-2xl p-3 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+                  <span className="text-[10px] uppercase font-bold text-[#0F3D34] tracking-wider font-bengali block mb-2 px-1">
+                    {isBn ? 'দৈনন্দিন আমল ও কিবলা' : 'Daily Tools'}
+                  </span>
+                  <div className="relative pl-3 border-l-2 border-[#E0D3B7] space-y-1.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('salat');
+                        onClose();
+                      }}
+                      className="relative block text-left text-[#2A3934] hover:text-[#0F3D34] font-medium py-0.5 cursor-pointer"
+                    >
+                      <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-[1px] bg-[#D5C6A5]" />
+                      {isBn ? 'সালাতের সময়সূচি' : 'Salat Times'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('compass');
+                        onClose();
+                      }}
+                      className="relative block text-left text-[#2A3934] hover:text-[#0F3D34] font-medium py-0.5 cursor-pointer"
+                    >
+                      <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-[1px] bg-[#D5C6A5]" />
+                      {isBn ? 'কিবলা কম্পাস' : 'Qibla Compass'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('weather');
+                        onClose();
+                      }}
+                      className="relative block text-left text-[#2A3934] hover:text-[#0F3D34] font-medium py-0.5 cursor-pointer"
+                    >
+                      <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-[1px] bg-[#D5C6A5]" />
+                      {isBn ? 'আবহাওয়া বার্তা' : 'Weather'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onOpenWidgetModal?.();
+                        onClose();
+                      }}
+                      className="relative block text-left text-[#2A3934] hover:text-[#0F3D34] font-medium py-0.5 cursor-pointer"
+                    >
+                      <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-[1px] bg-[#D5C6A5]" />
+                      {isBn ? 'হোম স্ক্রিন উইজেট' : isAr ? 'أداة الشاشة' : 'Home Screen Widget'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('notifications');
+                        onClose();
+                      }}
+                      className="relative block text-left text-[#2A3934] hover:text-[#0F3D34] font-medium py-0.5 cursor-pointer"
+                    >
+                      <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-[1px] bg-[#D5C6A5]" />
+                      {isBn ? 'আযান ও কুরআন অ্যালার্ট' : isAr ? 'تنبيهات الأذان والقرآن' : 'Adhan & Quran Alerts'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Quick Home Screen Widget Button */}
+            <button
+              type="button"
+              onClick={() => {
+                onOpenWidgetModal?.();
+                onClose();
+              }}
+              className="w-11 h-11 shrink-0 rounded-xl bg-[#FCFBF4] hover:bg-[#F3E9D2] text-[#0F3D34] border border-[#E6DAC0] flex items-center justify-center transition-all cursor-pointer"
+              title={isBn ? 'হোম স্ক্রিন উইজেট' : isAr ? 'أداة الشاشة الرئيسية' : 'Home Screen Widget'}
+            >
+              <LayoutGrid className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Bottom Section: Owner Slot (rafi786113@gmail.com only) + Account + نور */}
+          <div className="flex flex-col items-center gap-2 w-full px-2 pt-2 border-t border-[#E6DAC0] shrink-0">
+            {isOwnerAccount && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsExpanded(true);
+                  setShowOwnerAccountsList(true);
+                  void fetchOwnerAccountStats();
+                }}
+                className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-[#FBF1DA] to-[#E6F1EC] hover:from-[#F6E6BF] hover:to-[#D8EAE2] border border-[#DFC075] text-[#0F3D34] flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95"
+                title={
+                  isBn
+                    ? `অ্যাপ ওনার স্লট • মোট অ্যাকাউন্ট: ${ownerAccountStats ? ownerAccountStats.totalAccounts : '...'}`
+                    : isAr
+                    ? `لوحة المالك • الحسابات المسجلة: ${ownerAccountStats ? ownerAccountStats.totalAccounts : '...'}`
+                    : `Owner Slot • Registered Accounts: ${ownerAccountStats ? ownerAccountStats.totalAccounts : '...'}`
+                }
+                aria-label="Open owner registered accounts slot"
+              >
+                <Users className="w-4 h-4 text-[#0F3D34]" />
+                {ownerAccountStats && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0F3D34] text-white border border-[#FAF3E3] text-[10px] font-bold flex items-center justify-center tabular-nums shadow-xs">
+                    {ownerAccountStats.totalAccounts > 999 ? '999+' : ownerAccountStats.totalAccounts}
+                  </span>
+                )}
+              </button>
+            )}
+            {onOpenAccountModal && (
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenAccountModal();
+                  onClose();
+                }}
+                className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer border ${
+                  authUser
+                    ? 'bg-[#0F3D34]/10 border-[#0F3D34]/30 text-[#0F3D34]'
+                    : 'bg-[#FCFBF4] hover:bg-[#F3E9D2] border-[#E6DAC0] text-[#0F3D34]'
+                }`}
+                title={
+                  authUser
+                    ? authProfile?.displayName || authUser.displayName || 'My Account'
+                    : isEn
+                    ? 'Sign in with Gmail'
+                    : isAr
+                    ? 'تسجيل الدخول'
+                    : 'অ্যাকাউন্ট / লগইন'
+                }
+              >
+                {authUser?.photoURL ? (
+                  <img
+                    src={authUser.photoURL}
+                    alt={authProfile?.displayName || authUser.displayName || 'User'}
+                    className="w-7 h-7 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <UserCircle2 className="w-5 h-5" />
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsExpanded(true)}
+              className="w-10 h-10 rounded-full bg-[#FCFBF4] hover:bg-[#0F3D34] border border-[#D4A243] text-[#0F3D34] hover:text-white font-amiri font-bold text-lg flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95"
+              title={isEn ? 'Click ( > ) or نور to expand full navigation' : 'পূর্ণ নেভিগেশন দেখতে ক্লিক করুন'}
+            >
+              نور
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {/* STAGE 2: FULL EXPANDED TREE VIEW */}
+      {isExpanded && (
+        <aside
+          role="navigation"
+          aria-label="Full Navigation Menu"
+          className="relative ml-0 mr-auto w-full max-w-[340px] sm:max-w-[360px] bg-[#FCFBF4] border-r border-[#E6DAC0] shadow-2xl flex flex-col h-full z-10 overflow-hidden select-none animate-in slide-in-from-left duration-250"
+        >
+          {/* TOP HEADER */}
+          <div className="p-4 sm:p-5 border-b border-[#E6DAC0] bg-[#FAF3E3] flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-3">
+              <AppLogoIcon size="md" />
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-amiri text-2xl font-bold tracking-wide text-[#0F3D34]" dir="rtl">
+                    نور
+                  </span>
+                  <span className="text-[11px] text-[#B47D1E] font-medium">
+                    · {isEn ? 'Feature Hub' : isAr ? 'مركز الميزات' : 'ফিচার হাব'}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#5B6862] leading-tight mt-0.5">
+                  {isEn
+                    ? 'Quran, Hadith, Arabic Grammar & Translation Platform'
+                    : isAr
+                    ? 'منصة القرآن الكريم والحديث النبوي وعلوم العربية'
+                    : 'কুরআন, হাদিস, আরবি ব্যাকরণ ও অনুবাদ কেন্দ্র'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setIsExpanded(false)}
+                className="p-1.5 rounded-lg text-[#5B6862] hover:text-[#0F3D34] hover:bg-[#EDE3CE] transition-colors cursor-pointer"
+                title={isEn ? 'Collapse to Strip' : 'স্ট্রিপে সংকুচিত করুন (<)'}
+                aria-label="Collapse to strip"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 rounded-lg text-[#5B6862] hover:text-[#182420] hover:bg-[#EDE3CE] transition-colors cursor-pointer"
+                aria-label="Close menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* ORGANIZED TREE NAVIGATION */}
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+            {/* USER ACCOUNT CARD */}
+            {onOpenAccountModal && (
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenAccountModal();
+                  onClose();
+                }}
+                className={`w-full p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-2.5 text-left ${
+                  authUser
+                    ? 'bg-[#EAF3EF] hover:bg-[#E1EDE8] border-[#C6DDD4]'
+                    : 'bg-[#FAF3E3] hover:bg-[#F3E9D2] border-[#E6DAC0]'
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {authUser?.photoURL ? (
+                    <img
+                      src={authUser.photoURL}
+                      alt={authProfile?.displayName || authUser.displayName || 'User'}
+                      className="w-9 h-9 rounded-full object-cover border border-[#0F3D34]/40 shrink-0"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="w-9 h-9 rounded-xl bg-[#0F3D34]/10 border border-[#0F3D34]/20 flex items-center justify-center text-[#0F3D34] shrink-0">
+                      <UserCircle2 className="w-5 h-5" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-[#14241F] truncate">
+                        {authUser
+                          ? authProfile?.displayName || authUser.displayName || 'Noor Account'
+                          : isBn
+                          ? 'Gmail অ্যাকাউন্টে সাইন-ইন করুন'
+                          : isAr
+                          ? 'تسجيل الدخول بحساب جوجل'
+                          : 'Sign in with Gmail'}
+                      </span>
+                      {authUser?.emailVerified && (
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#0F3D34] shrink-0" />
+                      )}
+                    </div>
+                    <span className="text-[10px] text-[#5B6862] block truncate">
+                      {authUser?.email || (
+                        isBn
+                          ? 'সিঙ্ক করা নোট, বুকমার্ক ও রেটিং সুরক্ষা'
+                          : isAr
+                          ? 'مزامنة الملاحظات والعلامات والتقييم'
+                          : 'Cloud bookmarks, study notes & 1-time rating'
+                      )}
                     </span>
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition-colors" />
+                <ChevronRight className="w-4 h-4 text-[#5B6862] shrink-0" />
               </button>
+            )}
 
-              {hasTasreef && onOpenTasreefModal && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onOpenTasreefModal();
-                    onClose();
-                  }}
-                  className="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/60 border border-slate-800/80 hover:border-slate-700 text-left cursor-pointer transition-all group"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Table className="w-4 h-4 text-emerald-400" />
-                    <div>
-                      <span className="text-xs font-bold text-slate-200 group-hover:text-emerald-300 block">
-                        {isEn
-                          ? 'Morphological Paradigm (Tasreef Saghir)'
+            {/* EXCLUSIVE APP OWNER SLOT (Visible strictly to verified rafi786113@gmail.com) */}
+            {isOwnerAccount && (
+              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#FBF4E2] via-[#FAF6EA] to-[#ECF4F0] border border-[#DFC075] shadow-xs space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-8 h-8 rounded-xl bg-[#0F3D34] text-[#F3DFB0] flex items-center justify-center shrink-0 shadow-xs">
+                      <Crown className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-bold text-[#0F3D34] block truncate font-bengali">
+                        {isBn
+                          ? 'অ্যাপ ওনার স্লট • নিবন্ধিত অ্যাকাউন্ট'
                           : isAr
-                          ? 'جدول التصريف الصغير'
-                          : 'তাসরীফে সগীর ছক (Conjugations)'}
+                          ? 'لوحة مالك التطبيق • الحسابات المسجلة'
+                          : 'App Owner Slot • Registered Users'}
                       </span>
-                      <span className="text-[11px] text-slate-400">
-                        {isEn
-                          ? 'Full tense, voice, participle and verbal noun paradigm for active root'
-                          : isAr
-                          ? 'تصريف الماضي والمضارع والأمر واسمي الفاعل والمفعول'
-                          : 'বর্তমান নির্বাচিত ক্রিয়াপদের সম্পূর্ণ রূপান্তর তালিকা'}
+                      <span className="text-[10px] text-[#6B5A32] font-mono block truncate">
+                        {authUser?.email}
                       </span>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-emerald-400 transition-colors" />
-                </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void fetchOwnerAccountStats()}
+                    disabled={ownerStatsLoading}
+                    className="p-1.5 rounded-lg bg-[#FCFBF4] hover:bg-[#F3E9D2] border border-[#E0D2B4] text-[#0F3D34] transition-colors cursor-pointer disabled:opacity-60 shrink-0"
+                    title={isBn ? 'সংখ্যা রিফ্রেশ করুন' : isAr ? 'تحديث العدد' : 'Refresh count'}
+                    aria-label="Refresh registered accounts count"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${ownerStatsLoading ? 'animate-spin' : ''}`} />
+                  </button>
+                </div>
+
+                <div className="flex items-end justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#FCFBF4]/90 border border-[#E6DAC0]">
+                  <div>
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[#5B6862] block font-bengali">
+                      {isBn
+                        ? 'মোট অ্যাকাউন্ট তৈরি হয়েছে'
+                        : isAr
+                        ? 'إجمالي الحسابات المنشأة'
+                        : 'Total Accounts Created'}
+                    </span>
+                    <div className="flex items-baseline gap-2 mt-0.5">
+                      <span className="text-2xl font-bold text-[#0F3D34] tabular-nums leading-none">
+                        {ownerStatsLoading && !ownerAccountStats
+                          ? '…'
+                          : ownerAccountStats
+                          ? ownerAccountStats.totalAccounts.toLocaleString()
+                          : '0'}
+                      </span>
+                      <span className="text-[11px] text-[#5B6862] font-bengali">
+                        {isBn ? 'জন ব্যবহারকারী' : isAr ? 'مستخدم' : 'people'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowOwnerAccountsList((prev) => !prev)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EAF3EF] hover:bg-[#DCECE5] border border-[#C6DDD4] text-[#0F3D34] text-[11px] font-bold transition-colors cursor-pointer shrink-0"
+                  >
+                    <Users className="w-3.5 h-3.5" />
+                    <span>
+                      {showOwnerAccountsList
+                        ? isBn
+                          ? 'লুকান'
+                          : isAr
+                          ? 'إخفاء'
+                          : 'Hide'
+                        : isBn
+                        ? 'তালিকা'
+                        : isAr
+                        ? 'القائمة'
+                        : 'Details'}
+                    </span>
+                  </button>
+                </div>
+
+                {ownerStatsError && (
+                  <p className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">
+                    {ownerStatsError}
+                  </p>
+                )}
+
+                {showOwnerAccountsList && ownerAccountStats && (
+                  <div className="space-y-1.5 pt-1 border-t border-[#E6DAC0]">
+                    <div className="flex items-center justify-between text-[10px] text-[#5B6862] px-1">
+                      <span>
+                        {isBn
+                          ? `ক্লাউড: ${ownerAccountStats.firestoreCount} • সার্ভার: ${ownerAccountStats.serverCount}`
+                          : isAr
+                          ? `السحابة: ${ownerAccountStats.firestoreCount} • الخادم: ${ownerAccountStats.serverCount}`
+                          : `Cloud: ${ownerAccountStats.firestoreCount} • Server: ${ownerAccountStats.serverCount}`}
+                      </span>
+                      <span>
+                        {ownerAccountStats.accounts.length}{' '}
+                        {isBn ? 'জন' : isAr ? 'حساب' : 'listed'}
+                      </span>
+                    </div>
+
+                    {ownerAccountStats.accounts.length === 0 ? (
+                      <p className="text-[11px] text-[#6B7872] px-2 py-2 text-center">
+                        {isBn
+                          ? 'এখনও কোনো নিবন্ধিত অ্যাকাউন্ট পাওয়া যায়নি।'
+                          : isAr
+                          ? 'لا توجد حسابات مسجلة بعد.'
+                          : 'No registered accounts found yet.'}
+                      </p>
+                    ) : (
+                      <div className="max-h-44 overflow-y-auto space-y-1 pr-0.5">
+                        {ownerAccountStats.accounts.map((acc) => (
+                          <div
+                            key={acc.uid}
+                            className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#FCFBF4] border border-[#EAE0CA] text-[11px]"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-bold text-[#14241F] truncate">
+                                {acc.displayName}
+                              </div>
+                              {(acc.email || acc.phone) && (
+                                <div className="text-[10px] text-[#5B6862] truncate font-mono">
+                                  {acc.email || acc.phone}
+                                </div>
+                              )}
+                            </div>
+                            <div className="text-right shrink-0">
+                              <span className="block text-[9px] uppercase font-bold text-[#0F3D34]">
+                                {acc.authMethod}
+                              </span>
+                              {acc.createdAt && (
+                                <span className="text-[9px] text-[#6B7872]">
+                                  {new Date(acc.createdAt).toLocaleDateString()}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+              </div>
+            )}
+
+            {/* TREE SECTION 1: SARF & NAHW GRAMMAR */}
+            <div className="space-y-0.5">
+              <button
+                type="button"
+                onClick={() => toggleCategory('grammar')}
+                className="w-full flex items-center justify-between py-2 px-2.5 rounded-xl text-[#182420] hover:text-[#0F3D34] hover:bg-[#FAF3E3] text-xs font-bold transition-all cursor-pointer group"
+              >
+                <div className="flex items-center gap-2.5">
+                  <BookEmojiIcon />
+                  <span className="font-bengali text-xs">
+                    {isBn ? 'নাহু ও সরফ ব্যাকরণ' : isAr ? 'تحليل النحو والصرف والتركيب' : 'Sarf & Nahw Grammar'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] text-[#63706A] font-medium">Classical</span>
+                  {openCategories.grammar ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-[#63706A]" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-[#63706A]" />
+                  )}
+                </div>
+              </button>
+
+              {openCategories.grammar && (
+                <div className="ml-5 pl-3.5 space-y-1 py-1 relative">
+                  <div className="relative flex items-center group">
+                    <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                    <span className="absolute -left-3.5 top-[18px] bottom-0 w-[1.5px] bg-[#DFD2B6] pointer-events-none" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('grammar');
+                        onClose();
+                      }}
+                      className={`w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs transition-all cursor-pointer ${
+                        activeMode === 'grammar'
+                          ? 'bg-[#0F3D34] text-white font-bold'
+                          : 'text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <GitBranch className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate font-bengali text-xs">
+                          {isBn ? 'ঐতিহ্যবাহী তারকীব বৃক্ষ' : 'Classical Tarkib Tree'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] opacity-75">Tarkib</span>
+                    </button>
+                  </div>
+
+                  <div className="relative flex items-center group">
+                    <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                    <span className="absolute -left-3.5 top-[18px] bottom-0 w-[1.5px] bg-[#DFD2B6] pointer-events-none" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('grammar');
+                        onClose();
+                      }}
+                      className="w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3] transition-all cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <FileText className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate font-bengali text-xs">
+                          {isBn ? 'শব্দভিত্তিক তাহকীক ও ইরাব' : 'Word Morphology & Irab'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-[#63706A]">Tahqiq</span>
+                    </button>
+                  </div>
+
+                  <div className="relative flex items-center group">
+                    <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                    {hasTasreef && onOpenTasreefModal ? (
+                      <span className="absolute -left-3.5 top-[18px] bottom-0 w-[1.5px] bg-[#DFD2B6] pointer-events-none" />
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onOpenAbwabModal();
+                        onClose();
+                      }}
+                      className="w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3] transition-all cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <BookMarked className="w-3.5 h-3.5 shrink-0 text-[#B47D1E]" />
+                        <span className="truncate font-bengali text-xs">
+                          {isBn ? '৩৯টি আবওয়াব বিশ্বকোষ' : '39 Abwab Encyclopedia'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-[#63706A]">39 Doors</span>
+                    </button>
+                  </div>
+
+                  {hasTasreef && onOpenTasreefModal && (
+                    <div className="relative flex items-center group">
+                      <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onOpenTasreefModal();
+                          onClose();
+                        }}
+                        className="w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3] transition-all cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Table className="w-3.5 h-3.5 shrink-0 text-[#0F3D34]" />
+                          <span className="truncate font-bengali text-xs">
+                            {isBn ? 'তাসরীফে সগীর ছক' : 'Tasreef Saghir'}
+                          </span>
+                        </div>
+                        <span className="text-[10px] text-[#63706A]">Matrix</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
-          </div>
 
-          {/* Section: Language Selection */}
-          <div className="pt-2 border-t border-slate-800/80">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-3 px-1">
-              <Languages className="w-3.5 h-3.5 text-blue-400" />
-              <span>
-                {isEn
-                  ? 'Explanation Language'
-                  : isAr
-                  ? 'لغة البيان والشرح'
-                  : 'ব্যাখ্যার ভাষা নির্বাচন'}
-              </span>
-            </span>
+            {/* TREE SECTION 2: THE HOLY QURAN EXPLORER */}
+            <div className="space-y-0.5">
+              <button
+                type="button"
+                onClick={() => toggleCategory('quran')}
+                className="w-full flex items-center justify-between py-2 px-2.5 rounded-xl text-[#182420] hover:text-[#0F3D34] hover:bg-[#FAF3E3] text-xs font-bold transition-all cursor-pointer group"
+              >
+                <div className="flex items-center gap-2.5">
+                  <UploadedBookOpenIcon className="w-4 h-4" />
+                  <span className="font-bengali text-xs">
+                    {isBn ? 'পবিত্র কুরআনুল কারীম' : isAr ? 'القرآن الكريم والتفسير' : 'The Holy Quran Explorer'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] text-[#63706A] font-medium">114 Surahs</span>
+                  {openCategories.quran ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-[#63706A]" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-[#63706A]" />
+                  )}
+                </div>
+              </button>
 
-            <div className="grid grid-cols-3 gap-2">
+              {openCategories.quran && (
+                <div className="ml-5 pl-3.5 space-y-1 py-1 relative">
+                  <div className="relative flex items-center group">
+                    <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                    <span className="absolute -left-3.5 top-[18px] bottom-0 w-[1.5px] bg-[#DFD2B6] pointer-events-none" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('quran');
+                        onClose();
+                      }}
+                      className={`w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs transition-all cursor-pointer ${
+                        activeMode === 'quran'
+                          ? 'bg-[#0F3D34] text-white font-bold'
+                          : 'text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <UploadedBookOpenIcon className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate font-bengali text-xs">
+                          {isBn ? '১১৪টি পূর্ণাঙ্গ সূরা পাঠ ও অর্থ' : '114 Surahs & Ayahs'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] opacity-75">30 Juz</span>
+                    </button>
+                  </div>
+
+                  <div className="relative flex items-center group">
+                    <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('quran');
+                        onClose();
+                      }}
+                      className="w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3] transition-all cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Volume2 className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate font-bengali text-xs">
+                          {isBn ? 'প্রখ্যাত ৬ জন কারীর তিলাওয়াত' : 'Audio Recitations (6 Qaris)'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-[#63706A]">Audio</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* TREE SECTION 3: HADITH LIBRARIES */}
+            <div className="space-y-0.5">
               <button
                 type="button"
-                onClick={() => onLanguageChange('en')}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer ${
-                  language === 'en'
-                    ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md shadow-amber-500/20'
-                    : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-700'
-                }`}
+                onClick={() => toggleCategory('hadith')}
+                className="w-full flex items-center justify-between py-2 px-2.5 rounded-xl text-[#182420] hover:text-[#0F3D34] hover:bg-[#FAF3E3] text-xs font-bold transition-all cursor-pointer group"
               >
-                English
+                <div className="flex items-center gap-2.5">
+                  <BookMarked className="w-4 h-4 text-[#0F3D34]" />
+                  <span className="font-bengali text-xs">
+                    {isBn ? 'সহীহ হাদিস ভাণ্ডার' : isAr ? 'كتب الحديث الشريف' : 'Hadith Collections'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] text-[#63706A] font-medium">Bukhari & Muslim</span>
+                  {openCategories.hadith ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-[#63706A]" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-[#63706A]" />
+                  )}
+                </div>
               </button>
+
+              {openCategories.hadith && (
+                <div className="ml-5 pl-3.5 space-y-1 py-1 relative">
+                  <div className="relative flex items-center group">
+                    <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                    <span className="absolute -left-3.5 top-[18px] bottom-0 w-[1.5px] bg-[#DFD2B6] pointer-events-none" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('bukhari');
+                        onClose();
+                      }}
+                      className={`w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs transition-all cursor-pointer ${
+                        activeMode === 'bukhari'
+                          ? 'bg-[#0F3D34] text-white font-bold'
+                          : 'text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <BookMarked className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate font-bengali text-xs">
+                          {isBn ? 'সহীহ আল-বুখারী' : 'Sahih al-Bukhari'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] opacity-75">97 Books</span>
+                    </button>
+                  </div>
+
+                  <div className="relative flex items-center group">
+                    <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('muslim');
+                        onClose();
+                      }}
+                      className={`w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs transition-all cursor-pointer ${
+                        activeMode === 'muslim'
+                          ? 'bg-[#0F3D34] text-white font-bold'
+                          : 'text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Layers className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate font-bengali text-xs">
+                          {isBn ? 'সহীহ মুসলিম' : 'Sahih Muslim'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] opacity-75">56 Books</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* TREE SECTION 4: TRANSLATION STUDIO */}
+            <div className="space-y-0.5">
               <button
                 type="button"
-                onClick={() => onLanguageChange('bn')}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer font-bengali ${
-                  language === 'bn'
-                    ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md shadow-amber-500/20'
-                    : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-700'
+                onClick={() => {
+                  onSelectFeature('translate');
+                  onClose();
+                }}
+                className={`w-full flex items-center justify-between py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer group ${
+                  activeMode === 'translate'
+                    ? 'bg-[#0F3D34] text-white'
+                    : 'text-[#182420] hover:text-[#0F3D34] hover:bg-[#FAF3E3]'
                 }`}
               >
-                বাংলা
+                <div className="flex items-center gap-2.5">
+                  <Languages className="w-4 h-4" />
+                  <span className="font-bengali text-xs">
+                    {isBn ? 'দ্বিমুখী অনুবাদ স্টুডিও' : 'Dual Translation Studio'}
+                  </span>
+                </div>
+                <span className="text-[10px] opacity-75">AR ⇄ BN</span>
               </button>
+            </div>
+
+            {/* TREE SECTION 4B: 99 NAMES OF ALLAH */}
+            <div className="space-y-0.5">
               <button
                 type="button"
-                onClick={() => onLanguageChange('ar')}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer font-amiri ${
-                  language === 'ar'
-                    ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md shadow-amber-500/20'
-                    : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-700'
+                onClick={() => {
+                  onSelectFeature('names99');
+                  onClose();
+                }}
+                className={`w-full flex items-center justify-between py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer group ${
+                  activeMode === 'names99'
+                    ? 'bg-[#0F3D34] text-white'
+                    : 'text-[#182420] hover:text-[#0F3D34] hover:bg-[#FAF3E3]'
                 }`}
               >
-                العربية
+                <div className="flex items-center gap-2.5">
+                  <span className="w-4 text-center font-amiri text-sm font-bold leading-none">الله</span>
+                  <span className="font-bengali text-xs">
+                    {isBn ? 'আল্লাহর ৯৯টি গুণবাচক নাম' : isAr ? 'أسماء الله الحسنى' : '99 Names of Allah'}
+                  </span>
+                </div>
+                <span className="text-[10px] opacity-75">99 Names</span>
               </button>
+            </div>
+
+            {/* TREE SECTION 4C: ISLAMIC WALLPAPERS */}
+            <div className="space-y-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectFeature('wallpapers');
+                  onClose();
+                }}
+                className={`w-full flex items-center justify-between py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer group ${
+                  activeMode === 'wallpapers'
+                    ? 'bg-[#0F3D34] text-white'
+                    : 'text-[#182420] hover:text-[#0F3D34] hover:bg-[#FAF3E3]'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <ImageIcon className="w-4 h-4 text-[#B47D1E]" />
+                  <span className="font-bengali text-xs">
+                    {isBn ? 'ইসলামিক ওয়ালপেপার গ্যালারি' : isAr ? 'خلفيات إسلامية' : 'Islamic Wallpapers'}
+                  </span>
+                </div>
+                <span className="text-[10px] opacity-75">40 HD</span>
+              </button>
+            </div>
+
+            {/* TREE SECTION 5: DAILY WORSHIP & TOOLS */}
+            <div className="space-y-0.5">
+              <button
+                type="button"
+                onClick={() => toggleCategory('tools')}
+                className="w-full flex items-center justify-between py-2 px-2.5 rounded-xl text-[#182420] hover:text-[#0F3D34] hover:bg-[#FAF3E3] text-xs font-bold transition-all cursor-pointer group"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Compass className="w-4 h-4 text-[#B47D1E]" />
+                  <span className="font-bengali text-xs">
+                    {isBn ? 'দৈনন্দিন আমল ও কিবলা' : isAr ? 'العبادات اليومية والأدوات' : 'Daily Worship & Tools'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] text-[#63706A]">GPS</span>
+                  {openCategories.tools ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-[#63706A]" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-[#63706A]" />
+                  )}
+                </div>
+              </button>
+
+              {openCategories.tools && (
+                <div className="ml-5 pl-3.5 space-y-1 py-1 relative">
+                  <div className="relative flex items-center group">
+                    <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                    <span className="absolute -left-3.5 top-[18px] bottom-0 w-[1.5px] bg-[#DFD2B6] pointer-events-none" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('salat');
+                        onClose();
+                      }}
+                      className={`w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs transition-all cursor-pointer ${
+                        activeMode === 'salat'
+                          ? 'bg-[#0F3D34] text-white font-bold'
+                          : 'text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Clock className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate font-bengali text-xs">
+                          {isBn ? 'সালাতের সময়সূচি (৫ ওয়াক্ত)' : 'Salat Prayer Times'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] opacity-75">5 Waqt</span>
+                    </button>
+                  </div>
+
+                  <div className="relative flex items-center group">
+                    <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                    <span className="absolute -left-3.5 top-[18px] bottom-0 w-[1.5px] bg-[#DFD2B6] pointer-events-none" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('compass');
+                        onClose();
+                      }}
+                      className={`w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs transition-all cursor-pointer ${
+                        activeMode === 'compass'
+                          ? 'bg-[#0F3D34] text-white font-bold'
+                          : 'text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Compass className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate font-bengali text-xs">
+                          {isBn ? 'কিবলা কম্পাস (কাবার দিক)' : 'Qibla Direction Dial'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] opacity-75">Dial</span>
+                    </button>
+                  </div>
+
+                  <div className="relative flex items-center group">
+                    <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                    <span className="absolute -left-3.5 top-[18px] bottom-0 w-[1.5px] bg-[#DFD2B6] pointer-events-none" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('weather');
+                        onClose();
+                      }}
+                      className={`w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs transition-all cursor-pointer ${
+                        activeMode === 'weather'
+                          ? 'bg-[#0F3D34] text-white font-bold'
+                          : 'text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <CloudSun className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate font-bengali text-xs">
+                          {isBn ? 'আবহাওয়া পূর্বাভাস' : 'Weather Outlook'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] opacity-75">Live</span>
+                    </button>
+                  </div>
+
+                  <div className="relative flex items-center group">
+                    <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                    <span className="absolute -left-3.5 top-[18px] bottom-0 w-[1.5px] bg-[#DFD2B6] pointer-events-none" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectFeature('notifications');
+                        onClose();
+                      }}
+                      className={`w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs transition-all cursor-pointer ${
+                        activeMode === 'notifications'
+                          ? 'bg-[#0F3D34] text-white font-bold'
+                          : 'text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Bell className="w-3.5 h-3.5 shrink-0 text-[#B47D1E]" />
+                        <span className="truncate font-bengali text-xs">
+                          {isBn ? 'আযান ও কুরআন অ্যালার্ট' : isAr ? 'تنبيهات الأذان والقرآن' : 'Adhan & Quran Alerts'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] opacity-75">7 Daily</span>
+                    </button>
+                  </div>
+
+                  <div className="relative flex items-center group">
+                    <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onOpenWidgetModal?.();
+                        onClose();
+                      }}
+                      className="w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-xs text-[#2B3B35] hover:text-[#0F3D34] hover:bg-[#FAF3E3] transition-all cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <LayoutGrid className="w-3.5 h-3.5 shrink-0 text-[#B47D1E]" />
+                        <span className="truncate font-bengali text-xs">
+                          {isBn ? 'হোম স্ক্রিন উইজেট' : isAr ? 'أداة الشاشة الرئيسية' : 'Home Screen Widget'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-[#63706A]">4×2</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* TREE SECTION 6: ANALYSIS HISTORY */}
+            <div className="space-y-0.5">
+              <button
+                type="button"
+                onClick={() => toggleCategory('history')}
+                className="w-full flex items-center justify-between py-2 px-2.5 rounded-xl text-[#182420] hover:text-[#0F3D34] hover:bg-[#FAF3E3] text-xs font-bold transition-all cursor-pointer group"
+              >
+                <div className="flex items-center gap-2.5">
+                  <History className="w-4 h-4 text-[#B47D1E]" />
+                  <span className="font-bengali text-xs">
+                    {isBn ? 'বিশ্লেষণের ইতিহাস' : 'Analysis History'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {historyItems.length > 0 && (
+                    <span className="text-[10px] text-[#0F3D34] font-semibold">
+                      {historyItems.length}
+                    </span>
+                  )}
+                  {openCategories.history ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-[#63706A]" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-[#63706A]" />
+                  )}
+                </div>
+              </button>
+
+              {openCategories.history && (
+                <div className="ml-5 pl-3.5 space-y-1 py-1 relative">
+                  {historyItems.length === 0 ? (
+                    <p className="text-[11px] text-[#6B7872] py-1 font-bengali">
+                      {isBn ? 'এখনো কোনো ইতিহাস নেই।' : 'No search history yet.'}
+                    </p>
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between pb-1 mb-1 border-b border-[#EAE0CA]">
+                        <span className="text-[10px] text-[#6B7872]">Recent items</span>
+                        <button
+                          type="button"
+                          onClick={handleClearAllHistory}
+                          className="text-[10px] text-rose-600 hover:text-rose-700 flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          <span>{isBn ? 'মুছুন' : 'Clear'}</span>
+                        </button>
+                      </div>
+
+                      {historyItems.slice(0, 4).map((item, idx) => {
+                        const isLast = idx === Math.min(historyItems.length, 4) - 1;
+                        return (
+                          <div key={item.id} className="relative flex items-center group">
+                            <span className="absolute -left-3.5 top-0 w-3 h-[18px] border-b-[1.5px] border-l-[1.5px] border-[#DFD2B6] rounded-bl-lg pointer-events-none" />
+                            {!isLast && (
+                              <span className="absolute -left-3.5 top-[18px] bottom-0 w-[1.5px] bg-[#DFD2B6] pointer-events-none" />
+                            )}
+                            <div
+                              onClick={() => handleSelectHistory(item)}
+                              className="w-full flex items-center justify-between py-1 px-2 rounded-lg text-xs hover:bg-[#FAF3E3] transition-all cursor-pointer group"
+                            >
+                              <span className="font-amiri text-xs font-bold text-[#0F3D34] truncate" dir="rtl">
+                                {item.diacritizedText || item.inputText}
+                              </span>
+                              <span className="text-[10px] text-[#6B7872] shrink-0 ml-1.5">
+                                {formatTimeAgo(item.timestamp)}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* TREE SECTION 7: LANGUAGE SELECTION */}
+            <div className="space-y-1 pt-1.5 border-t border-[#EAE0CA]">
+              <button
+                type="button"
+                onClick={() => toggleCategory('settings')}
+                className="w-full flex items-center justify-between py-1.5 px-2.5 rounded-xl text-[#182420] hover:text-[#0F3D34] hover:bg-[#FAF3E3] text-xs font-bold transition-all cursor-pointer group"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Languages className="w-4 h-4 text-[#0F3D34]" />
+                  <span className="font-bengali text-xs">
+                    {isBn ? 'ব্যাখ্যার ভাষা নির্বাচন' : 'Explanation Language'}
+                  </span>
+                </div>
+                <span className="text-[10px] text-[#63706A] font-medium">
+                  {language.toUpperCase()}
+                </span>
+              </button>
+
+              {openCategories.settings && (
+                <div className="pt-1 px-1">
+                  <div className="grid grid-cols-3 gap-1 bg-[#FAF3E3] p-1 rounded-xl border border-[#E6DAC0]">
+                    <button
+                      type="button"
+                      onClick={() => onLanguageChange('bn')}
+                      className={`py-1.5 rounded-lg text-xs font-bold transition-all text-center cursor-pointer font-bengali ${
+                        language === 'bn'
+                          ? 'bg-[#0F3D34] text-white shadow-sm'
+                          : 'text-[#4F5D57] hover:text-[#182420]'
+                      }`}
+                    >
+                      বাংলা
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onLanguageChange('en')}
+                      className={`py-1.5 rounded-lg text-xs font-bold transition-all text-center cursor-pointer ${
+                        language === 'en'
+                          ? 'bg-[#0F3D34] text-white shadow-sm'
+                          : 'text-[#4F5D57] hover:text-[#182420]'
+                      }`}
+                    >
+                      English
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onLanguageChange('ar')}
+                      className={`py-1.5 rounded-lg text-xs font-bold transition-all text-center cursor-pointer font-amiri ${
+                        language === 'ar'
+                          ? 'bg-[#0F3D34] text-white shadow-sm'
+                          : 'text-[#4F5D57] hover:text-[#182420]'
+                      }`}
+                    >
+                      العربية
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* APK-ONLY SERVER & WI-FI CONNECTION PANEL */}
+            {isApk && (
+              <div className="p-3 rounded-2xl bg-[#FAF3E3] border border-[#E6DAC0] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Wifi className="w-4 h-4 text-[#0F3D34]" />
+                    <span className="text-xs font-bold text-[#182420] font-bengali">
+                      {isBn ? 'সার্ভার ও ওয়াই-ফাই সংযোগ' : isAr ? 'اتصال الخادم والواي فاي' : 'Wi-Fi & Server Connection'}
+                    </span>
+                  </div>
+                  <span className="text-[10px] text-[#0F3D34] font-semibold">
+                    {serverUrlInput ? 'Custom' : 'Active'}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="url"
+                    value={serverUrlInput}
+                    onChange={(e) => setServerUrlInput(e.target.value)}
+                    placeholder={DEFAULT_CLOUD_APP_URL}
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#FCFBF4] border border-[#DFD2B6] text-[11px] text-[#182420] placeholder:text-[#8A948F] focus:outline-none focus:border-[#0F3D34]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const cleanUrl = serverUrlInput.trim();
+                      setConfiguredServerBase(cleanUrl);
+                      setServerSavedFeedback(true);
+                      try {
+                        (window as unknown as { NoorCompass?: { setLiveServerUrl?: (u: string) => void } })
+                          .NoorCompass?.setLiveServerUrl?.(cleanUrl);
+                      } catch {
+                        // ignore bridge error
+                      }
+                      setTimeout(() => setServerSavedFeedback(false), 2000);
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#0F3D34] hover:bg-[#175549] text-white text-[11px] font-bold cursor-pointer shrink-0"
+                  >
+                    {serverSavedFeedback ? '✓' : isBn ? 'সেভ' : 'Save'}
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const bridge = (
+                      window as unknown as {
+                        NoorCompass?: { reconnectLiveServer?: () => void };
+                      }
+                    ).NoorCompass;
+                    if (bridge?.reconnectLiveServer) {
+                      bridge.reconnectLiveServer();
+                      onClose();
+                    } else {
+                      window.location.href = serverUrlInput.trim() || DEFAULT_CLOUD_APP_URL;
+                    }
+                  }}
+                  className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-[#FCFBF4] hover:bg-[#EFE6D2] border border-[#E0D2B4] text-[#0F3D34] text-[11px] font-semibold cursor-pointer transition-colors"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>{isBn ? 'লাইভ ক্লাউড সার্ভারে যুক্ত হোন (Wi-Fi)' : 'Connect to Live Cloud Server (Wi-Fi)'}</span>
+                </button>
+              </div>
+            )}
+
+            {/* NEED HELP CARD */}
+            <div
+              onClick={() => {
+                onSelectFeature('contact');
+                onClose();
+              }}
+              className="p-3 rounded-2xl bg-[#FAF3E3] border border-[#E6DAC0] hover:border-[#0F3D34]/40 transition-all cursor-pointer group flex items-center justify-between"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#0F3D34]/10 flex items-center justify-center text-[#0F3D34]">
+                  <MessageSquare className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-[#182420] group-hover:text-[#0F3D34] block font-bengali">
+                    {isBn ? 'পরামর্শ ও মতামত (Need Help?)' : 'Need help or advice?'}
+                  </span>
+                  <span className="text-[10px] text-[#5B6862] font-mono">
+                    rafi786113@gmail.com
+                  </span>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-[#5B6862] group-hover:text-[#0F3D34] group-hover:translate-x-0.5 transition-all" />
             </div>
           </div>
 
-          {/* Quick Info Box */}
-          <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-amber-300 font-semibold">
-              <Info className="w-3.5 h-3.5" />
-              <span>
-                {isEn
-                  ? 'Integrated Islamic & Linguistic Workflow'
-                  : isAr
-                  ? 'تكامل متقدم بين النصوص والتحليل'
-                  : 'সমন্বিত ইসলামিক ও ভাষাতাত্ত্বিক স্টুডিও'}
-              </span>
+          {/* BOTTOM FOOTER */}
+          <div className="p-4 border-t border-[#E6DAC0] bg-[#FAF3E3] flex items-center justify-between text-xs text-[#5B6862] shrink-0">
+            <div className="flex items-center gap-3">
+              <span className="font-amiri text-lg text-[#0F3D34] font-bold" dir="rtl">نور</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (onOpenReviewsModal) {
+                    onOpenReviewsModal();
+                    onClose();
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3DFB0] hover:bg-[#EAD197] border border-[#DFC075] text-[#182420] text-xs font-bold transition-all cursor-pointer active:scale-95"
+                title={isEn ? 'Community Ratings & Reviews' : isAr ? 'تقييمات وآراء المستخدمين' : 'ব্যবহারকারীদের রেটিং ও রিভিউ'}
+              >
+                <Star className="w-3.5 h-3.5 fill-[#B47D1E] text-[#B47D1E]" />
+                {ratingsSummary && ratingsSummary.totalRatings > 0 ? (
+                  <>
+                    <span>{ratingsSummary.averageRating.toFixed(1)}</span>
+                    <span className="text-[#5B6862] font-normal">({ratingsSummary.totalRatings})</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{isEn ? 'Rate App' : isAr ? 'قيّم التطبيق' : 'রেটিং দিন'}</span>
+                    <span className="text-[#5B6862] font-normal">(0)</span>
+                  </>
+                )}
+              </button>
             </div>
-            <p className="leading-relaxed">
-              {isEn
-                ? 'When reading any Quranic verse or Hadith, click "Analyze Grammar & Context" to inspect its word-level morphology, syntactic I\'rab, and historical occasion of revelation.'
-                : isAr
-                ? 'عند قراءة أي آية أو حديث، انقر على زر التحليل النحوي لاستعراض الصيغة والباب والإعراب التام وأسباب النزول فوراً.'
-                : 'যেকোনো কুরআন বা হাদিস পড়ার সময় সরাসরি «নাহু-সরফ ও শানে নুযূল» বাটনে ক্লিক করে সংশ্লিষ্ট আয়াতের বা বাক্যের বিস্তারিত ব্যাকরণিক বিশ্লেষণ দেখা যায়।'}
-            </p>
+            <span className="text-[11px] text-[#6B7872]">Noor Platform</span>
           </div>
-        </div>
-
-        {/* Footer */}
-        <div className="p-4 border-t border-slate-800 bg-[#0c111e] flex items-center justify-between text-xs text-slate-500">
-          <span className="font-amiri text-lg text-amber-400 font-semibold" dir="rtl">نور</span>
-          <span className="font-mono text-[11px]">v3.0 • Scholarly Edition</span>
-        </div>
-      </div>
+        </aside>
+      )}
     </div>
   );
 };

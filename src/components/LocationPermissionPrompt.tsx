@@ -83,26 +83,25 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
   });
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8 animate-in fade-in duration-300">
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-slate-900 via-[#0d1424] to-slate-950 border border-amber-500/30 shadow-2xl space-y-6">
-        {/* Pulsating Location Icon & Header */}
+    <div className="max-w-2xl mx-auto px-4 py-8 pb-24 animate-in fade-in duration-300">
+      <div className="p-6 sm:p-8 rounded-3xl bg-[#FAF3E3] border border-[#E6DAC0] shadow-sm space-y-6">
+        {/* Location Icon & Header */}
         <div className="text-center space-y-3">
           <div className="relative inline-flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full bg-amber-500/20 animate-ping opacity-75" />
-            <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-400 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-500/30">
+            <div className="w-16 h-16 rounded-2xl bg-[#0F3D34] text-white flex items-center justify-center shadow-sm">
               <MapPin className="w-8 h-8" />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-100">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#14241F]">
               {isEn
                 ? `Set Location for ${featureName}`
                 : isAr
                 ? `تحديد الموقع لعرض ${featureName}`
                 : `${featureName} দেখতে লোকেশন সেট করুন`}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#5B6862] max-w-lg mx-auto leading-relaxed">
               {isEn
                 ? 'Allow live GPS location, or pick your city from all 64 districts of Bangladesh below for exact local prayer times and Qibla bearing.'
                 : isAr
@@ -114,8 +113,8 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
 
         {/* Error / Denied Feedback */}
         {error && (
-          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2 text-left">
-            <AlertCircle className="w-5 h-5 shrink-0" />
+          <div className="p-3.5 rounded-2xl bg-[#FDF3DC] border border-[#DFC075] text-[#6B4A10] text-xs flex items-center gap-2 text-left">
+            <AlertCircle className="w-5 h-5 shrink-0 text-[#B47D1E]" />
             <div className="flex-1">
               <span>{error}</span>
             </div>
@@ -128,7 +127,7 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
             type="button"
             onClick={onRequestLocation}
             disabled={isRequesting}
-            className="w-full flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-xl shadow-amber-500/20 transition-all cursor-pointer disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[#0F3D34] hover:bg-[#165347] text-white font-bold text-sm shadow-sm transition-all cursor-pointer disabled:opacity-50"
           >
             {isRequesting ? (
               <>
@@ -155,8 +154,8 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
             )}
           </button>
 
-          <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+          <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#5B6862]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0F3D34]" />
             <span>
               {isEn
                 ? 'Instant astronomical calculation for your exact latitude & longitude'
@@ -166,10 +165,10 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
         </div>
 
         {/* Bangladesh 64 Districts Section */}
-        <div className="pt-4 border-t border-slate-800 space-y-3">
+        <div className="pt-4 border-t border-[#E6DAC0] space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-              <Building2 className="w-4 h-4 text-amber-400" />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#B47D1E] flex items-center gap-1.5">
+              <Building2 className="w-4 h-4 text-[#0F3D34]" />
               <span>
                 {isEn
                   ? 'All 64 Districts of Bangladesh'
@@ -178,24 +177,26 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
                   : 'বাংলাদেশের সকল ৬৪টি জেলা ও শহর'}
               </span>
             </span>
-            <span className="text-[11px] text-slate-400 font-mono">
-              {filteredCities.length} {isEn ? 'Cities' : 'টি শহর'}
+            <span className="text-[11px] text-[#5B6862] font-mono">
+              {filteredCities.length} {isEn ? 'Cities' : isAr ? 'مدينة' : 'টি শহর'}
             </span>
           </div>
 
           {/* Search Input */}
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-[#6B7872] absolute left-3.5 top-3" />
             <input
               type="text"
               placeholder={
                 isEn
                   ? 'Search any city or district (e.g. Bogura, Sylhet, কুমিল্লা)...'
+                  : isAr
+                  ? 'ابحث عن أي مدينة أو مقاطعة...'
                   : 'যেকোনো জেলা বা শহরের নাম লিখুন (যেমন: বগুড়া, সিলেট, ফেনী)...'
               }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500/60"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FFFDF8] border border-[#E6DAC0] text-xs sm:text-sm text-[#14241F] placeholder-[#8A948E] focus:outline-none focus:border-[#0F3D34]"
             />
           </div>
 
@@ -206,6 +207,8 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
                 div === 'All Divisions'
                   ? isEn
                     ? 'All (সব)'
+                    : isAr
+                    ? 'الكل'
                     : 'সকল'
                   : div;
               const isActive = selectedDivision === div;
@@ -216,8 +219,8 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
                   onClick={() => setSelectedDivision(div)}
                   className={`px-3 py-1 rounded-lg shrink-0 transition-all font-medium cursor-pointer ${
                     isActive
-                      ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                      : 'bg-slate-950/80 text-slate-400 hover:text-slate-200 border border-slate-800'
+                      ? 'bg-[#0F3D34] text-white font-bold shadow-xs'
+                      : 'bg-[#FFFDF8] text-[#5B6862] hover:text-[#14241F] border border-[#E6DAC0]'
                   }`}
                 >
                   {label}
@@ -229,8 +232,8 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
           {/* Scrollable Cities Grid */}
           <div className="max-h-64 overflow-y-auto space-y-1.5 pr-1 no-scrollbar">
             {filteredCities.length === 0 ? (
-              <p className="text-center py-6 text-xs text-slate-500">
-                {isEn ? 'No district found matching your search.' : 'কোনো জেলা খুঁজে পাওয়া যায়নি।'}
+              <p className="text-center py-6 text-xs text-[#6B7872]">
+                {isEn ? 'No district found matching your search.' : isAr ? 'لم يتم العثور على مدينة مطابقة.' : 'কোনো জেলা খুঁজে পাওয়া যায়নি।'}
               </p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -246,24 +249,24 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
                         language === 'bn' ? c.countryBn : c.country
                       )
                     }
-                    className="p-2.5 rounded-xl bg-slate-950/70 hover:bg-slate-800/90 border border-slate-800/80 hover:border-amber-500/50 text-left flex items-center justify-between transition-all cursor-pointer group"
+                    className="p-2.5 rounded-xl bg-[#FFFDF8] hover:bg-[#F4EBD4] border border-[#E6DAC0] hover:border-[#0F3D34]/50 text-left flex items-center justify-between transition-all cursor-pointer group"
                   >
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-slate-200 group-hover:text-amber-300">
+                        <span className="text-xs font-bold text-[#14241F] group-hover:text-[#0F3D34]">
                           {c.cityBn}
                         </span>
-                        <span className="text-[11px] text-slate-400">({c.city})</span>
+                        <span className="text-[11px] text-[#5B6862]">({c.city})</span>
                       </div>
                       {c.division && (
-                        <span className="text-[10px] text-slate-500 block">
-                          {c.division} বিভাগ
+                        <span className="text-[10px] text-[#6B7872] block">
+                          {isEn ? `${c.division} Division` : isAr ? `إقليم ${c.division}` : `${c.division} বিভাগ`}
                         </span>
                       )}
                     </div>
 
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-400/80 group-hover:bg-amber-500/20 group-hover:text-amber-300">
-                      নির্বাচন করুন
+                    <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#FAF3E3] border border-[#E6DAC0] text-[#0F3D34] group-hover:bg-[#0F3D34] group-hover:text-white transition-colors">
+                      {isEn ? 'Select' : isAr ? 'اختيار' : 'নির্বাচন করুন'}
                     </span>
                   </button>
                 ))}

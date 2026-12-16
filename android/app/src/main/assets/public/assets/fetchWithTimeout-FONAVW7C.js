@@ -1,0 +1,1 @@
+async function e(e,t={},n=15e3){let r=new AbortController,i=t.signal,a=()=>r.abort();i&&(i.aborted?r.abort():i.addEventListener(`abort`,a,{once:!0}));let o=setTimeout(()=>r.abort(),n);try{return await fetch(e,{...t,signal:r.signal})}finally{clearTimeout(o),i&&i.removeEventListener(`abort`,a)}}export{e as t};

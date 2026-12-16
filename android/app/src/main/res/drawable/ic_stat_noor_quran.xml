@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Open Holy Quran silhouette (monochrome white for notification status bar) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11.2,6.2C9.4,5.1 6.7,4.5 3.6,4.5C2.7,4.5 2,5.2 2,6.1v11.6c0,0.9 0.7,1.6 1.6,1.6c3.0,0 5.6,0.6 7.4,1.8V6.2H11.2zM12.8,6.2v14.9c1.8,-1.2 4.4,-1.8 7.6,-1.8c0.9,0 1.6,-0.7 1.6,-1.6V6.1c0,-0.9 -0.7,-1.6 -1.6,-1.6c-3.1,0 -5.8,0.6 -7.6,1.7zM4.2,8.4h4.8v1.4H4.2V8.4zM4.2,11.6h4.8V13H4.2V11.6zM15,8.4h4.8v1.4H15V8.4zM15,11.6h4.8V13H15V11.6z" />
+</vector>

@@ -1,0 +1,345 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() &&
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+         (request.auth.token.email == 'rafi786113@gmail.com' &&
+          request.auth.token.email_verified == true));
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'preferredLanguage', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'photoURL',
+          'preferredLanguage',
+          'lastReadSurah',
+          'lastReadAyah',
+          'lastReadSurahName',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && (data.uid == request.auth.uid || isAdmin())
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.preferredLanguage in ['en', 'bn', 'ar']
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && (!('lastReadSurah' in data) || (data.lastReadSurah is int && data.lastReadSurah >= 1 && data.lastReadSurah <= 114))
+        && (!('lastReadAyah' in data) || (data.lastReadAyah is int && data.lastReadAyah >= 1 && data.lastReadAyah <= 286))
+        && (!('lastReadSurahName' in data) || (data.lastReadSurahName is string && data.lastReadSurahName.size() <= 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['uid', 'email', 'emailVerified', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'emailVerified', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && (data.uid == request.auth.uid || isAdmin())
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.emailVerified is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHistoryEntry(data) {
+      return data.keys().hasAll(['userId', 'inputText', 'diacritizedText', 'sentenceType', 'wordCount', 'isQuranic', 'result', 'createdAt'])
+        && data.keys().hasOnly([
+          'userId',
+          'inputText',
+          'diacritizedText',
+          'sentenceType',
+          'wordCount',
+          'isQuranic',
+          'quranSurah',
+          'quranAyah',
+          'summary',
+          'result',
+          'createdAt'
+        ])
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.inputText is string
+        && data.inputText.size() >= 1
+        && data.inputText.size() <= 2000
+        && data.diacritizedText is string
+        && data.diacritizedText.size() >= 1
+        && data.diacritizedText.size() <= 2000
+        && data.sentenceType is string
+        && data.sentenceType.size() <= 160
+        && data.wordCount is int
+        && data.wordCount >= 1
+        && data.wordCount <= 500
+        && data.isQuranic is bool
+        && (!('quranSurah' in data) || (data.quranSurah is string && data.quranSurah.size() <= 120))
+        && (!('quranAyah' in data) || (data.quranAyah is string && data.quranAyah.size() <= 32))
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 1000))
+        && data.result is map
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBookmarkEntry(data) {
+      return data.keys().hasAll([
+          'userId',
+          'surahNumber',
+          'ayahNumber',
+          'surahNameArabic',
+          'surahNameBangla',
+          'surahNameEnglish',
+          'ayahSnippet',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'surahNumber',
+          'ayahNumber',
+          'surahNameArabic',
+          'surahNameBangla',
+          'surahNameEnglish',
+          'ayahSnippet',
+          'createdAt'
+        ])
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.surahNumber is int
+        && data.surahNumber >= 1
+        && data.surahNumber <= 114
+        && data.ayahNumber is int
+        && data.ayahNumber >= 1
+        && data.ayahNumber <= 286
+        && data.surahNameArabic is string
+        && data.surahNameArabic.size() <= 120
+        && data.surahNameBangla is string
+        && data.surahNameBangla.size() <= 120
+        && data.surahNameEnglish is string
+        && data.surahNameEnglish.size() <= 120
+        && data.ayahSnippet is string
+        && data.ayahSnippet.size() <= 500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNoteEntry(data) {
+      return data.keys().hasAll(['userId', 'title', 'content', 'category', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'content', 'arabicRef', 'category', 'createdAt', 'updatedAt'])
+        && data.userId is string
+        && isValidId(data.userId)
+        && (data.userId == request.auth.uid || isAdmin())
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.content is string
+        && data.content.size() >= 1
+        && data.content.size() <= 4000
+        && (!('arabicRef' in data) || (data.arabicRef is string && data.arabicRef.size() <= 500))
+        && data.category in ['Grammar', 'Quran', 'Hadith', 'Reflection']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppRating(data) {
+      return data.keys().hasAll(['userId', 'name', 'rating', 'comment', 'categoryTag', 'location', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'name', 'rating', 'comment', 'categoryTag', 'location', 'createdAt'])
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.comment is string
+        && data.comment.size() <= 1000
+        && data.categoryTag is string
+        && data.categoryTag.size() >= 1
+        && data.categoryTag.size() <= 60
+        && data.location is string
+        && data.location.size() >= 1
+        && data.location.size() <= 100
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Connection Diagnostic Document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // 5. Admin Registry (Read-only for self check, managed out-of-band)
+    match /admins/{adminId} {
+      allow get: if isOwner(adminId);
+      allow list, write: if false;
+    }
+
+    // 6. User Account Profiles & Subcollections
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().uid == existing().uid
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'photoURL',
+              'preferredLanguage',
+              'lastReadSurah',
+              'lastReadAyah',
+              'lastReadSurahName',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Split Private PII Collection (Gmail address)
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'info' && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && docId == 'info'
+          && isValidUserPrivateInfo(incoming())
+          && (
+            isAdmin() ||
+            (
+              isOwner(userId)
+              && incoming().uid == existing().uid
+              && incoming().createdAt == existing().createdAt
+              && incoming().updatedAt == request.time
+              && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'emailVerified', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isAdmin();
+      }
+
+      // Synced Arabic Grammar History
+      match /history/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && isVerifiedUser() && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isOwner(userId)
+          && isValidHistoryEntry(incoming())
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(entryId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Synced Quran Bookmarks
+      match /bookmarks/{bookmarkId} {
+        allow get: if isValidId(userId) && isValidId(bookmarkId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && isVerifiedUser() && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && isOwner(userId)
+          && isValidBookmarkEntry(incoming())
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(bookmarkId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Personal Study Notes ("Scholarly Notebook")
+      match /notes/{noteId} {
+        allow get: if isValidId(userId) && isValidId(noteId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && isVerifiedUser() && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isOwner(userId)
+          && isValidNoteEntry(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isValidNoteEntry(incoming())
+          && (
+            isAdmin() ||
+            (
+              isOwner(userId)
+              && incoming().userId == existing().userId
+              && incoming().createdAt == existing().createdAt
+              && incoming().updatedAt == request.time
+              && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'arabicRef', 'category', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(noteId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // 7. Strictly One-Per-User Public Community Ratings (No PII stored)
+    match /ratings/{ratingId} {
+      allow get, list: if true;
+      allow create: if isVerifiedUser()
+        && isValidId(ratingId)
+        && ratingId == request.auth.uid
+        && !exists(/databases/$(database)/documents/ratings/$(request.auth.uid))
+        && isValidAppRating(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if isValidId(ratingId) && isAdmin();
+    }
+  }
+}

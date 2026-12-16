@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Noor • Connection Unavailable</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #fcfbf4;
+        color: #182420;
+        font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .card {
+        width: min(92vw, 460px);
+        background: #fffefa;
+        border: 1px solid #eae0ca;
+        border-radius: 20px;
+        padding: 32px 28px;
+        text-align: center;
+        box-shadow: 0 16px 42px rgba(24, 36, 32, 0.08);
+      }
+      .logo {
+        width: 78px;
+        height: 78px;
+        border-radius: 999px;
+        object-fit: cover;
+        margin-bottom: 16px;
+        border: 2px solid #c48b28;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 21px;
+        color: #0f3d34;
+      }
+      p {
+        margin: 0 0 22px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: #5c6862;
+      }
+      .btn {
+        appearance: none;
+        border: 0;
+        border-radius: 12px;
+        background: #0f3d34;
+        color: #fffefa;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 12px 24px;
+        cursor: pointer;
+        transition: background 0.15s ease, transform 0.1s ease;
+      }
+      .btn:hover {
+        background: #145246;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+      .status {
+        margin-top: 14px;
+        font-size: 12px;
+        color: #7c8782;
+        min-height: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img class="logo" src="./assets/icon.png" alt="Noor Logo" />
+      <h1>Unable to reach Noor Live Server</h1>
+      <p>
+        Please check your Windows internet connection. Noor Desktop automatically reconnects to your synced account, bookmarks, notes, and live tools as soon as your connection returns.
+      </p>
+      <button id="retryBtn" class="btn" type="button">Reconnect Now</button>
+      <div id="statusText" class="status"></div>
+    </div>
+    <script>
+      const retryBtn = document.getElementById('retryBtn');
+      const statusText = document.getElementById('statusText');
+      let busy = false;
+
+      async function retryConnect() {
+        if (busy) return;
+        busy = true;
+        retryBtn.disabled = true;
+        statusText.textContent = 'Checking live Noor server…';
+        try {
+          if (window.NoorDesktop && typeof window.NoorDesktop.reloadLiveServer === 'function') {
+            const ok = await window.NoorDesktop.reloadLiveServer();
+            if (!ok) {
+              statusText.textContent = 'Still offline. Will retry automatically when online.';
+            }
+          } else {
+            window.location.reload();
+          }
+        } catch {
+          statusText.textContent = 'Connection check failed. Please try again.';
+        } finally {
+          busy = false;
+          retryBtn.disabled = false;
+        }
+      }
+
+      retryBtn.addEventListener('click', retryConnect);
+      window.addEventListener('online', retryConnect);
+      setInterval(() => {
+        if (navigator.onLine) {
+          retryConnect();
+        }
+      }, 15000);
+    </script>
+  </body>
+</html>

@@ -29,15 +29,15 @@ export const ClassicalAbwabModal: React.FC<ClassicalAbwabModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div className="fixed inset-0 z-50 bg-[#14241F]/55 flex items-center justify-center p-3 sm:p-6">
       <div
-        className="w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-4xl bg-[#FCFBF4] border border-[#E6DAC0] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         dir={language === 'ar' ? 'rtl' : 'ltr'}
       >
         {/* Modal Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950">
-          <div className="flex items-center gap-2.5 text-amber-400 font-bold text-base sm:text-lg">
-            <BookMarked className="w-5 h-5 text-amber-400" />
+        <div className="p-4 sm:p-5 border-b border-[#E6DAC0] flex items-center justify-between bg-[#FAF3E3]">
+          <div className="flex items-center gap-2.5 text-[#0F3D34] font-bold text-base sm:text-lg">
+            <BookMarked className="w-5 h-5 text-[#B47D1E]" />
             <span>
               {language === 'bn'
                 ? 'আব্বাবের বিশ্বকোষ ও সরফের পরিভাষাসমূহ (Classical Abwab Reference)'
@@ -49,21 +49,21 @@ export const ClassicalAbwabModal: React.FC<ClassicalAbwabModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-lg text-[#5B6862] hover:text-[#14241F] hover:bg-[#F0E6CE] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-2 p-3 bg-slate-950/60 border-b border-slate-800 text-xs sm:text-sm overflow-x-auto">
+        <div className="flex items-center gap-2 p-3 bg-[#FFFDF8] border-b border-[#E6DAC0] text-xs sm:text-sm overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab('thulathi')}
-            className={`px-4 py-2 rounded-xl font-medium transition-all shrink-0 ${
+            className={`px-4 py-2 rounded-xl font-medium transition-all shrink-0 cursor-pointer ${
               activeTab === 'thulathi'
-                ? 'bg-amber-500 text-slate-950 font-bold shadow'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                ? 'bg-[#0F3D34] text-white font-bold shadow-sm'
+                : 'text-[#5B6862] hover:text-[#14241F] hover:bg-[#FAF3E3]'
             }`}
           >
             {language === 'bn'
@@ -75,10 +75,10 @@ export const ClassicalAbwabModal: React.FC<ClassicalAbwabModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('mazid')}
-            className={`px-4 py-2 rounded-xl font-medium transition-all shrink-0 ${
+            className={`px-4 py-2 rounded-xl font-medium transition-all shrink-0 cursor-pointer ${
               activeTab === 'mazid'
-                ? 'bg-amber-500 text-slate-950 font-bold shadow'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                ? 'bg-[#0F3D34] text-white font-bold shadow-sm'
+                : 'text-[#5B6862] hover:text-[#14241F] hover:bg-[#FAF3E3]'
             }`}
           >
             {language === 'bn'
@@ -90,10 +90,10 @@ export const ClassicalAbwabModal: React.FC<ClassicalAbwabModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('glossary')}
-            className={`px-4 py-2 rounded-xl font-medium transition-all shrink-0 ${
+            className={`px-4 py-2 rounded-xl font-medium transition-all shrink-0 cursor-pointer ${
               activeTab === 'glossary'
-                ? 'bg-amber-500 text-slate-950 font-bold shadow'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                ? 'bg-[#0F3D34] text-white font-bold shadow-sm'
+                : 'text-[#5B6862] hover:text-[#14241F] hover:bg-[#FAF3E3]'
             }`}
           >
             {language === 'bn'
@@ -109,16 +109,16 @@ export const ClassicalAbwabModal: React.FC<ClassicalAbwabModalProps> = ({
           {activeTab === 'thulathi' && (
             <div className="space-y-4">
               {/* Mnemonic Poetry Box */}
-              <div className="p-4 rounded-xl bg-amber-950/20 border border-amber-600/30 text-center">
-                <span className="text-xs text-amber-400 font-semibold block mb-1">
+              <div className="p-4 rounded-xl bg-[#FDF3DC] border border-[#DFC075] text-center">
+                <span className="text-xs text-[#8C5D0F] font-semibold block mb-1">
                   {language === 'bn'
                     ? 'সুলাছী মুজাররাদের হরকত মনে রাখার বিখ্যাত ছন্দযুক্ত কবিতা (ইবনে মালিক রহ.):'
                     : 'Classical mnemonic verse for Thulathi Mujarrad stem vowels (Ibn Malik):'}
                 </span>
-                <p className="font-amiri text-xl sm:text-2xl font-bold text-amber-200 tracking-wide" dir="rtl">
+                <p className="font-amiri text-xl sm:text-2xl font-bold text-[#14241F] tracking-wide" dir="rtl">
                   «فَتْحُ ضَمٍّ، فَتْحُ كَسْرٍ، فَتْحَتَانْ ... كَسْرُ فَتْحٍ، ضَمُّ ضَمٍّ، كَسْرَتَانْ»
                 </p>
-                <span className="text-[11px] text-slate-400 block mt-1">
+                <span className="text-[11px] text-[#5B6862] block mt-1">
                   {language === 'bn'
                     ? '(১ম: ফাতহ-যাম [নাসারা], ২য়: ফাতহ-কাসর [যারাবা], ৩য়: দুই ফাতহ [ফাতাহা], ৪র্থ: কাসর-ফাতহ [আলিমা], ৫ম: দুই যাম [কারুমা], ৬ষ্ঠ: দুই কাসর [হাসিবা])'
                     : '(1: Fat-ha/Damm [Nasara], 2: Fat-ha/Kasr [Daraba], 3: Two Fat-has [Fataha], 4: Kasr/Fat-ha [Alima], 5: Two Damms [Karuma], 6: Two Kasrs [Hasiba])'}
@@ -129,41 +129,41 @@ export const ClassicalAbwabModal: React.FC<ClassicalAbwabModalProps> = ({
                 {THULATHI_MUJARRAD_ABWAB.map((baab: ClassicalBaabInfo) => (
                   <div
                     key={baab.id}
-                    className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-slate-700 transition-colors space-y-2"
+                    className="p-4 rounded-xl bg-[#FAF3E3] border border-[#E6DAC0] hover:border-[#DFC075] transition-colors space-y-2"
                   >
-                    <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
+                    <div className="flex items-center justify-between border-b border-[#E6DAC0] pb-2">
                       <div>
-                        <span className="font-amiri text-lg font-bold text-amber-300 block" dir="rtl">
+                        <span className="font-amiri text-lg font-bold text-[#0F3D34] block" dir="rtl">
                           {baab.name}
                         </span>
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-[#5B6862]">
                           {language === 'bn' ? baab.nameBn : baab.nameEn}
                         </span>
                       </div>
-                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-300 border border-emerald-500/20">
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#E8F4EF] text-[#0F3D34] border border-[#B6DEC9]">
                         {baab.mnemonic}
                       </span>
                     </div>
 
-                    <div className="text-xs text-slate-300 space-y-1.5">
+                    <div className="text-xs text-[#2C3A34] space-y-1.5">
                       <div>
-                        <span className="text-slate-400">Template: </span>
-                        <span className="font-amiri text-base font-bold text-amber-100" dir="rtl">{baab.pattern}</span>
+                        <span className="text-[#5B6862]">Template: </span>
+                        <span className="font-amiri text-base font-bold text-[#14241F]" dir="rtl">{baab.pattern}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400">Stem Vowels: </span>
+                        <span className="text-[#5B6862]">Stem Vowels: </span>
                         <span>Past: {baab.pastVowel} | Present: {baab.presentVowel}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400">Examples: </span>
-                        <span className="font-amiri text-sm text-slate-200" dir="rtl">{baab.examplePast} ← {baab.examplePresent}</span>
+                        <span className="text-[#5B6862]">Examples: </span>
+                        <span className="font-amiri text-sm text-[#14241F]" dir="rtl">{baab.examplePast} ← {baab.examplePresent}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400">Masdar: </span>
-                        <span className="font-amiri text-sm text-slate-300" dir="rtl">{baab.exampleMasdar}</span>
+                        <span className="text-[#5B6862]">Masdar: </span>
+                        <span className="font-amiri text-sm text-[#2C3A34]" dir="rtl">{baab.exampleMasdar}</span>
                       </div>
-                      <div className="text-slate-400 pt-1 text-[11px] border-t border-slate-800/50">
-                        <span className="text-amber-400 font-medium">Significance: </span>
+                      <div className="text-[#4F5D57] pt-1 text-[11px] border-t border-[#E6DAC0]">
+                        <span className="text-[#8C5D0F] font-medium">Significance: </span>
                         {language === 'bn' ? baab.commonMeaningBn : baab.commonMeaningEn}
                       </div>
                     </div>
@@ -178,41 +178,41 @@ export const ClassicalAbwabModal: React.FC<ClassicalAbwabModalProps> = ({
               {MAZID_ABWAB.map((baab: ClassicalBaabInfo) => (
                 <div
                   key={baab.id}
-                  className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-slate-700 transition-colors space-y-2"
+                  className="p-4 rounded-xl bg-[#FAF3E3] border border-[#E6DAC0] hover:border-[#DFC075] transition-colors space-y-2"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
+                  <div className="flex items-center justify-between border-b border-[#E6DAC0] pb-2">
                     <div>
-                      <span className="font-amiri text-lg font-bold text-emerald-300 block" dir="rtl">
+                      <span className="font-amiri text-lg font-bold text-[#0F3D34] block" dir="rtl">
                         {baab.name}
                       </span>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-[#5B6862]">
                         {language === 'bn' ? baab.nameBn : baab.nameEn}
                       </span>
                     </div>
-                    <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#FFFDF8] text-[#4F5D57] border border-[#E6DAC0]">
                       {baab.category}
                     </span>
                   </div>
 
-                  <div className="text-xs text-slate-300 space-y-1.5">
+                  <div className="text-xs text-[#2C3A34] space-y-1.5">
                     <div>
-                      <span className="text-slate-400">Conjugation: </span>
-                      <span className="font-amiri text-base font-bold text-amber-200" dir="rtl">{baab.pattern}</span>
+                      <span className="text-[#5B6862]">Conjugation: </span>
+                      <span className="font-amiri text-base font-bold text-[#14241F]" dir="rtl">{baab.pattern}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400">Augmentation: </span>
+                      <span className="text-[#5B6862]">Augmentation: </span>
                       <span>{baab.mnemonic}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400">Examples: </span>
-                      <span className="font-amiri text-sm text-slate-200" dir="rtl">{baab.examplePast} ← {baab.examplePresent}</span>
+                      <span className="text-[#5B6862]">Examples: </span>
+                      <span className="font-amiri text-sm text-[#14241F]" dir="rtl">{baab.examplePast} ← {baab.examplePresent}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400">Masdar: </span>
-                      <span className="font-amiri text-sm text-purple-300" dir="rtl">{baab.exampleMasdar}</span>
+                      <span className="text-[#5B6862]">Masdar: </span>
+                      <span className="font-amiri text-sm text-[#5B358C]" dir="rtl">{baab.exampleMasdar}</span>
                     </div>
-                    <div className="text-slate-400 pt-1 text-[11px] border-t border-slate-800/50">
-                      <span className="text-amber-400 font-medium">Meanings: </span>
+                    <div className="text-[#4F5D57] pt-1 text-[11px] border-t border-[#E6DAC0]">
+                      <span className="text-[#8C5D0F] font-medium">Meanings: </span>
                       {language === 'bn' ? baab.commonMeaningBn : baab.commonMeaningEn}
                     </div>
                   </div>
@@ -226,16 +226,16 @@ export const ClassicalAbwabModal: React.FC<ClassicalAbwabModalProps> = ({
               {SARF_GLOSSARY.map((item, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5"
+                  className="p-4 rounded-xl bg-[#FAF3E3] border border-[#E6DAC0] space-y-1.5"
                 >
-                  <h4 className="font-bold text-amber-300 text-base flex items-center gap-2">
-                    <GraduationCap className="w-4 h-4 text-amber-400" />
+                  <h4 className="font-bold text-[#0F3D34] text-base flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-[#B47D1E]" />
                     {item.term}
                   </h4>
-                  <p className="text-sm text-slate-200 leading-relaxed font-arabic" dir="rtl">
+                  <p className="text-sm text-[#14241F] leading-relaxed font-arabic" dir="rtl">
                     {item.arabicDesc}
                   </p>
-                  <p className="text-xs text-amber-100/90 font-medium">
+                  <p className="text-xs text-[#4F5D57] font-medium">
                     {language === 'bn' ? item.bengaliDesc : item.englishDesc}
                   </p>
                 </div>
@@ -245,11 +245,11 @@ export const ClassicalAbwabModal: React.FC<ClassicalAbwabModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-slate-950 border-t border-slate-800 flex justify-end">
+        <div className="p-4 bg-[#FAF3E3] border-t border-[#E6DAC0] flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors"
+            className="px-5 py-2 rounded-xl bg-[#0F3D34] hover:bg-[#165347] text-white text-xs font-bold transition-colors cursor-pointer"
           >
             {language === 'bn' ? 'বন্ধ করুন' : language === 'ar' ? 'إغلاق' : 'Close Reference'}
           </button>

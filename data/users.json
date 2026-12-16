@@ -1,0 +1,51 @@
+[
+  {
+    "id": "usr_g_1794063994469_rzef",
+    "authMethod": "google",
+    "name": "Talha Bin Ziyad",
+    "email": "talha.student@gmail.com",
+    "avatar": "https://api.dicebear.com/7.x/initials/svg?seed=Talha%20Bin%20Ziyad",
+    "createdAt": 1794063994470,
+    "lastLoginAt": 1794066969202,
+    "history": [
+      {
+        "id": "hist_1",
+        "inputText": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+        "diacritizedText": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+        "sentenceType": "جملة اسمية",
+        "wordCount": 4,
+        "isQuranic": true,
+        "summary": "Surah Al-Fatiha Ayah 2"
+      },
+      {
+        "id": "hist_2",
+        "inputText": "إِيَّاكَ نَعْبُدُ",
+        "diacritizedText": "إِيَّاكَ نَعْبُدُ",
+        "sentenceType": "جملة فعلية",
+        "wordCount": 2,
+        "isQuranic": true,
+        "summary": "Surah Al-Fatiha Ayah 5"
+      }
+    ]
+  },
+  {
+    "id": "usr_p_1794064001176_9mb4",
+    "authMethod": "phone",
+    "name": "Abdullah",
+    "phone": "+8801712345678",
+    "avatar": "https://api.dicebear.com/7.x/initials/svg?seed=Shaykh%20Abdullah",
+    "createdAt": 1794064001176,
+    "lastLoginAt": 1794066961887,
+    "history": []
+  },
+  {
+    "id": "usr_g_1794065078787_45bo",
+    "authMethod": "google",
+    "name": "Arif Mahmud",
+    "email": "scholar.arif@gmail.com",
+    "avatar": "https://api.dicebear.com/7.x/initials/svg?seed=Arif%20Mahmud",
+    "createdAt": 1794065078787,
+    "lastLoginAt": 1794065078787,
+    "history": []
+  }
+]

@@ -2,16 +2,29 @@
 
 @layer base {
   body {
-    font-family: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #0b0f19;
-    color: #e2e8f0;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
+    background-color: #FCFBF4;
+    color: #182420;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
   }
 }
 
+html.noor-android-apk,
+html.noor-android-apk body {
+  overscroll-behavior-y: none;
+}
+
+.font-quran {
+  font-family: 'Amiri Quran', 'Amiri', 'Scheherazade New', serif;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1, "mkmk" 1;
+}
+
 .font-amiri {
-  font-family: 'Amiri', serif;
+  font-family: 'Amiri', 'Amiri Quran', serif;
 }
 
 .font-scheherazade {
@@ -23,21 +36,126 @@
 }
 
 .font-bengali {
-  font-family: 'Hind Siliguri', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Noto Sans Bengali', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Custom scrollbars for scholarly analysis panels */
+/* Authentic Quran Majid Tajweed Styling (Lightweight Inline for Smooth Selection) */
+tajweed {
+  display: inline;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+
+.ayah-card-contain {
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
+.hadith-card-contain {
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+
+.grammar-card-contain {
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+
+.preset-card-contain {
+  contain: layout style;
+}
+
+/* Dar Al-Ma'rifah Standard Tajweed Palette (High Contrast on Warm Ivory) */
+tajweed.ghn {
+  color: #059669 !important; /* Ghunnah - Crisp Emerald */
+}
+tajweed.qlq {
+  color: #0284c7 !important; /* Qalqalah - Ocean Blue */
+}
+tajweed.idgh_ghn,
+tajweed.idgh_w_ghn,
+tajweed.idghm_shfw {
+  color: #0d9488 !important; /* Idgham - Deep Teal */
+}
+tajweed.iqlb {
+  color: #b45309 !important; /* Iqlab - Deep Ochre Amber */
+}
+tajweed.ikhf,
+tajweed.ikhf_shfw {
+  color: #7c3aed !important; /* Ikhfa - Deep Violet */
+}
+tajweed.ham_wasl,
+tajweed.slnt,
+tajweed.idgh_mus {
+  color: #8a9099 !important; /* Hamzatul Wasl & Silent Letters - Soft Charcoal without opacity stacking context */
+}
+tajweed.madda_necessary,
+tajweed.madda_obligatory {
+  color: #be123c !important; /* Madd Lazim & Wajib (4-6 Harakat) - Crimson */
+}
+tajweed.madda_permissible,
+tajweed.madda_normal {
+  color: #c2410c !important; /* Madd Ja'iz / Arid / Tabii (2-4 Harakat) - Terracotta Orange */
+}
+
+/* Soft Warm Minimalist Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(243, 234, 214, 0.55);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: rgba(15, 61, 52, 0.22);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(15, 61, 52, 0.42);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes orbitClockwise {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes orbitCounter {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+
+@keyframes noorSplashProgress {
+  0% { transform: scaleX(0.03); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes thoughtRocketFloat {
+  0%, 100% { transform: translate(76px, 26px) rotate(18deg) translateY(0px); }
+  50% { transform: translate(76px, 26px) rotate(18deg) translateY(-2.8px); }
+}
+
+@keyframes thoughtRocketThrust {
+  0%, 100% { transform: scaleY(0.88); opacity: 0.85; }
+  50% { transform: scaleY(1.18); opacity: 1; }
+}
+
+@keyframes thoughtStarTwinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes thoughtCloudBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.018); }
 }

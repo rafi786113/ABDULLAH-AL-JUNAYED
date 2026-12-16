@@ -55,6 +55,13 @@ export interface TranslationDictionary {
   fieldJins: string;
   fieldMaddah: string;
   fieldMeaning: string;
+  deptTahqiq: string;
+  deptTarkib: string;
+  deptBoth: string;
+  modeSimple: string;
+  modeDeeper: string;
+  singleWordTarkibNotice: string;
+  singleWordGoToTahqiq: string;
   footerTitle: string;
   footerTagline: string;
 }
@@ -62,7 +69,7 @@ export interface TranslationDictionary {
 export const TRANSLATIONS: Record<ExplanationLanguage, TranslationDictionary> = {
   bn: {
     appName: 'نور',
-    appSubtitle: 'আরবি ব্যাকরণ ও শব্দরূপ বিশ্লেষণ ইঞ্জিন: সিগাহ • বহস • বাব • মাসদার • মূলধাতু • তালীল ও ইব্দাল • পূর্ণাঙ্গ ই\'রাব',
+    appSubtitle: 'আরবি ব্যাকরণ ও শব্দরূপ বিশ্লেষণ: সিগাহ • বহস • বাব • মাসদার • মূলধাতু • তালীল ও ইব্দাল • পূর্ণাঙ্গ ই\'রাব',
     inputPlaceholder: 'এখানে যেকোনো আরবি শব্দ (যেমন: اضْطَرَبَ, نَسْتَعِينُ) অথবা পূর্ণ বাক্য (যেমন: إِنَّ مَعَ الْعُسْرِ يُسْرًا) লিখুন...',
     inputLabel: 'বিশ্লেষণের জন্য আরবি শব্দ বা বাক্য লিখুন:',
     analyzeBtn: 'সূক্ষ্ম ব্যাকরণগত বিশ্লেষণ',
@@ -110,6 +117,13 @@ export const TRANSLATIONS: Record<ExplanationLanguage, TranslationDictionary> = 
     fieldJins: 'জিনস (جنس - সহীহ/মিছাল/আজওয়াফ/ইত্যাদি)',
     fieldMaddah: 'মাদ্দা / মূল অক্ষর (مادة)',
     fieldMeaning: 'শব্দার্থ (المعنى)',
+    deptTahqiq: 'তাহকীক বিভাগ (صرف)',
+    deptTarkib: 'তারকীব বিভাগ (نحو)',
+    deptBoth: 'উভয় বিভাগ',
+    modeSimple: 'সহজ রূপ',
+    modeDeeper: 'গভীর বিশ্লেষণ',
+    singleWordTarkibNotice: 'তারকীব মূলত পূর্ণাঙ্গ বাক্য বা যৌগিক বাক্যাংশের জন্য প্রযোজ্য (যেমন: মুবতাদা-খবর, ফে\'ল-ফায়েল-মাফ\'ঊল, মুদ্বাফ-মুদ্বাফ ইলাইহ)। একক শব্দের রূপতাত্ত্বিক বিশ্লেষণের জন্য তাহকীক বিভাগ ব্যবহার করুন।',
+    singleWordGoToTahqiq: 'শব্দটির তাহকীক দেখুন',
     footerTitle: 'نور',
     footerTagline: 'পবিত্র কুরআন, হাদিস ও আরবি ব্যাকরণ গবেষণা প্ল্যাটফর্ম',
   },
@@ -163,6 +177,13 @@ export const TRANSLATIONS: Record<ExplanationLanguage, TranslationDictionary> = 
     fieldJins: 'Jins / Radical Characteristic (الجنس)',
     fieldMaddah: 'Maddah / Radicals (المادة)',
     fieldMeaning: 'Meaning (المعنى)',
+    deptTahqiq: 'Tahqiq Dept (Sarf)',
+    deptTarkib: 'Tarkib Dept (Nahw)',
+    deptBoth: 'Both Depts',
+    modeSimple: 'Concise',
+    modeDeeper: 'Deeper Analysis',
+    singleWordTarkibNotice: 'Tarkib governs the syntactic relationship between multiple words in sentences or compound phrases (e.g. Subject-Predicate, Verb-Agent-Object, Idafah). For a single isolated word, explore the Tahqiq Department.',
+    singleWordGoToTahqiq: 'View Word Tahqiq',
     footerTitle: 'نور',
     footerTagline: 'Quran, Hadith, Arabic Grammar & Translation Platform',
   },
@@ -216,6 +237,13 @@ export const TRANSLATIONS: Record<ExplanationLanguage, TranslationDictionary> = 
     fieldJins: 'الجنس (صحيح، معتل، مهموز، مضاعف)',
     fieldMaddah: 'المادة (الحروف الأصلية)',
     fieldMeaning: 'المعنى في السياق',
+    deptTahqiq: 'قسم التحقيق الصرفي',
+    deptTarkib: 'قسم الإعراب والتركيب',
+    deptBoth: 'كلا القسمين',
+    modeSimple: 'مختصر وميسر',
+    modeDeeper: 'تحليل معمق',
+    singleWordTarkibNotice: 'التركيب النحوي يختص بالعلاقات التركيبية والإسنادية بين كلمات الجمل والعبارات (مثل المبتدأ والخبر، الفعل والفاعل والمفعول، المضاف والمضاف إليه). للكلمات المفردة المستقلة، يرجى التوجه إلى قسم التحقيق الصرفي.',
+    singleWordGoToTahqiq: 'عرض التحقيق الصرفي للكلمة',
     footerTitle: 'نور',
     footerTagline: 'منصة القرآن والحديث والنحو والصرف والترجمة',
   },

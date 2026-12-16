@@ -12,6 +12,7 @@ export interface CityData {
   lat: number;
   lon: number;
   isBdDistrict?: boolean;
+  ianaTz?: string;
 }
 
 /**
@@ -100,15 +101,15 @@ export const BANGLADESH_CITIES: CityData[] = [
   { city: 'Sherpur', cityBn: 'শেরপুর', division: 'Mymensingh', country: 'Bangladesh', countryBn: 'বাংলাদেশ', lat: 25.0205, lon: 90.0153, isBdDistrict: true },
 
   // Holy Islamic & Key International Cities
-  { city: 'Makkah al-Mukarramah', cityBn: 'মক্কা মুকাররমা', country: 'Saudi Arabia', countryBn: 'সৌদি আরব', lat: 21.4225, lon: 39.8262 },
-  { city: 'Madinah al-Munawwarah', cityBn: 'মদীনা মুনাওয়ারা', country: 'Saudi Arabia', countryBn: 'সৌদি আরব', lat: 24.4672, lon: 39.6111 },
-  { city: 'Al-Quds (Jerusalem)', cityBn: 'বায়তুল মুকাদ্দাস (জেরুজালেম)', country: 'Palestine', countryBn: 'ফিলিস্তিন', lat: 31.7683, lon: 35.2137 },
-  { city: 'London', cityBn: 'লন্ডন', country: 'United Kingdom', countryBn: 'যুক্তরাজ্য', lat: 51.5074, lon: -0.1278 },
-  { city: 'New York', cityBn: 'নিউ ইয়র্ক', country: 'United States', countryBn: 'যুক্তরাষ্ট্র', lat: 40.7128, lon: -74.0060 },
-  { city: 'Dubai', cityBn: 'দুবাই', country: 'United Arab Emirates', countryBn: 'সংযুক্ত আরব আমিরাত', lat: 25.2048, lon: 55.2708 },
-  { city: 'Kuala Lumpur', cityBn: 'কুয়ালালামপুর', country: 'Malaysia', countryBn: 'মালয়েশিয়া', lat: 3.1390, lon: 101.6869 },
-  { city: 'Istanbul', cityBn: 'ইস্তাম্বুল', country: 'Turkey', countryBn: 'তুরস্ক', lat: 41.0082, lon: 28.9784 },
-  { city: 'Cairo', cityBn: 'কায়রো', country: 'Egypt', countryBn: 'মিশর', lat: 30.0444, lon: 31.2357 },
+  { city: 'Makkah al-Mukarramah', cityBn: 'মক্কা মুকাররমা', country: 'Saudi Arabia', countryBn: 'সৌদি আরব', lat: 21.4225, lon: 39.8262, ianaTz: 'Asia/Riyadh' },
+  { city: 'Madinah al-Munawwarah', cityBn: 'মদীনা মুনাওয়ারা', country: 'Saudi Arabia', countryBn: 'সৌদি আরব', lat: 24.4672, lon: 39.6111, ianaTz: 'Asia/Riyadh' },
+  { city: 'Al-Quds (Jerusalem)', cityBn: 'বায়তুল মুকাদ্দাস (জেরুজালেম)', country: 'Palestine', countryBn: 'ফিলিস্তিন', lat: 31.7683, lon: 35.2137, ianaTz: 'Asia/Jerusalem' },
+  { city: 'London', cityBn: 'লন্ডন', country: 'United Kingdom', countryBn: 'যুক্তরাজ্য', lat: 51.5074, lon: -0.1278, ianaTz: 'Europe/London' },
+  { city: 'New York', cityBn: 'নিউ ইয়র্ক', country: 'United States', countryBn: 'যুক্তরাষ্ট্র', lat: 40.7128, lon: -74.0060, ianaTz: 'America/New_York' },
+  { city: 'Dubai', cityBn: 'দুবাই', country: 'United Arab Emirates', countryBn: 'সংযুক্ত আরব আমিরাত', lat: 25.2048, lon: 55.2708, ianaTz: 'Asia/Dubai' },
+  { city: 'Kuala Lumpur', cityBn: 'কুয়ালালামপুর', country: 'Malaysia', countryBn: 'মালয়েশিয়া', lat: 3.1390, lon: 101.6869, ianaTz: 'Asia/Kuala_Lumpur' },
+  { city: 'Istanbul', cityBn: 'ইস্তাম্বুল', country: 'Turkey', countryBn: 'তুরস্ক', lat: 41.0082, lon: 28.9784, ianaTz: 'Europe/Istanbul' },
+  { city: 'Cairo', cityBn: 'কায়রো', country: 'Egypt', countryBn: 'মিশর', lat: 30.0444, lon: 31.2357, ianaTz: 'Africa/Cairo' },
 ];
 
 export const BD_DIVISIONS = [

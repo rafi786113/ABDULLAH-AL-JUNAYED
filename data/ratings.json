@@ -1,0 +1,47 @@
+[
+  {
+    "id": "rev-1794061092112-8479",
+    "name": "Roktim",
+    "rating": 5,
+    "comment": "Excellent app",
+    "categoryTag": "Grammar & Sarf",
+    "timestamp": 1794061092112,
+    "location": "Khulna, Bangladesh"
+  },
+  {
+    "id": "rev-1793881953411-8ob8",
+    "name": "Ayesha",
+    "rating": 5,
+    "comment": "The grammar explanations are really helpful.",
+    "categoryTag": "Grammar & Sarf",
+    "timestamp": 1793881953411,
+    "location": "Khulna, Bangladesh"
+  },
+  {
+    "id": "rev-1793881553952-bviz",
+    "name": "Rafi",
+    "rating": 5,
+    "comment": "Alhamdulillah great Quran & Grammar app!",
+    "categoryTag": "Grammar & Sarf",
+    "timestamp": 1793881553952,
+    "location": "Bangladesh"
+  },
+  {
+    "id": "rev-1793880784964-7ays",
+    "name": "Junayed",
+    "rating": 5,
+    "comment": "The app is very functional!",
+    "categoryTag": "Grammar & Sarf",
+    "timestamp": 1793880784964,
+    "location": "Khulna, Bangladesh"
+  },
+  {
+    "id": "rev-1793879918085-1rem",
+    "name": "Shariful Islam",
+    "rating": 5,
+    "comment": "That's great an app. Carry on, Allah keep help us Inshallah.",
+    "categoryTag": "Grammar & Sarf",
+    "timestamp": 1793879918085,
+    "location": "Khulna, Bangladesh"
+  }
+]

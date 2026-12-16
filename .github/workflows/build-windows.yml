@@ -1,0 +1,70 @@
+name: Build Windows Desktop Installer (.exe)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/build-windows.yml'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publish installer & auto-update metadata (latest.yml) to GitHub Releases'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-exe:
+    name: Windows x64 Installer (.exe)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install desktop Electron dependencies
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify desktop syntax
+        working-directory: desktop
+        run: npm run check
+
+      - name: Build Windows NSIS .exe Installer
+        working-directory: desktop
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* || "${{ inputs.publish_release }}" == "true" ]]; then
+            npm run publish:win
+          else
+            npm run dist:win
+          fi
+
+      - name: Upload Windows Installer Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Noor-Windows-Installer-${{ github.run_number }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.blockmap
+            desktop/dist/latest.yml
+          if-no-files-found: error
+          retention-days: 30

@@ -223,9 +223,21 @@ export const SARF_GLOSSARY = [
     bengaliDesc: 'কালমুক্ত ভাববাচক মূল বিশেষ্য, যা থেকে অন্যান্য সমস্ত ক্রিয়াপদ ও ইসমে মুশতাক্ব নিঃসৃত হয় (বসরী মাযহাব মতে)।',
   },
   {
-    term: 'الإعلال والإبدال (I\'lal & Ibdal)',
-    arabicDesc: 'التغيرات الصوتية الدقيقة في حروف العلة والهمزة لتسهيل النطق (كالقلب بالحركة، أو الحذف للالتقاء بالساكنين).',
-    englishDesc: 'Subtle morphophonemic alternations including weak letter mutation, assimilation, elision, and consonant harmony.',
-    bengaliDesc: 'তালীল ও ইব্দাল: হরফে ইল্লত (দুর্বল হরফ) বা সমজাতীয় হরফের রূপান্তর, বিলুপ্তি ও উচ্চারণের সহজীকরণ কায়েদা।',
+    term: 'الصيغ الأربع عشرة (The 14 Verbal Sighahs / ১৪টি সীগাহ)',
+    arabicDesc: 'صيغ الأفعال الـ 14 المعتمدة في الصرف: واحد مذكر غائب، تثنية مذكر غائب، جمع مذكر غائب، واحدة مؤنثة غائبة، تثنية مؤنثة غائبة، جمع مؤنث غائب، واحد مذكر حاضر، تثنية مذكر حاضر، جمع مذكر حاضر، واحدة مؤنثة حاضرة، تثنية مؤنثة حاضرة، جمع مؤنث حاضر، واحد متكلم، جمع متكلم.',
+    englishDesc: 'The 14 canonical verbal persons: 3rd person masc (sing, dual, pl), 3rd person fem (sing, dual, pl), 2nd person masc (sing, dual, pl), 2nd person fem (sing, dual, pl), 1st person sing, 1st person plural.',
+    bengaliDesc: 'ক্রিয়াপদের ১৪টি প্রামাণ্য সীগাহ: মুফরাদ মুযাক্কার গায়েব, তাছনিয়া মুযাক্কার গায়েব, জমা মুযাক্কার গায়েব, মুফরাদ মুয়ান্নাস গায়েবাহ, তাছনিয়া মুয়ান্নাস গায়েবাহ, জমা মুয়ান্নাস গায়েব, মুফরাদ মুযাক্কার হাযির, তাছনিয়া মুযাক্কার হাযির, জমা মুযাক্কার হাযির, মুফরাদ মুয়ান্নাস হাযিরাহ, তাছনিয়া মুয়ান্নাস হাযিরাহ, জমা মুয়ান্নাস হাযির, মুফরাদ মুতাকাল্লিম, জমা মুতাকাল্লিম।',
+  },
+  {
+    term: 'الأقسام السبعة / هفت بحث (Haft Bahath / The Seven Classes)',
+    arabicDesc: 'تقسيم الأفعال والجذور الصرفية إلى سبعة أقسام: الصحيح (السالم)، والمثال (معتل الفاء)، والمضاعف، واللفيف (مفروق ومقرون)، والناقص (معتل اللام)، والمهموز، والأجوف (معتل العين).',
+    englishDesc: 'The 7 canonical root morphology classifications: Sahih (sound), Mithal (assimilated), Muda‘af (doubled), Lafif (involute), Naqis (defective), Mahmuz (hamzated), and Ajwaf (hollow).',
+    bengaliDesc: 'সপ্ত জিনস বা হফত বহস: সহীহ, মিছাল (ওয়াভী/ইয়াঈ), মুদাআফ, লাফীফ (মাফরূক্ব/মাকরূন), নাক্বিস (ওয়াভী/ইয়াঈ), মাহমূয (ফা/আইন/লাম), এবং আজওয়াফ (ওয়াভী/ইয়াঈ)।',
+  },
+  {
+    term: 'أمهات كتب النحو والصرف المعتمدة (Classical References)',
+    arabicDesc: 'كتب الصرف: (علم الصيغة، ميزان الصرف ومنشعب، تصريف الزنجاني، مراح الأرواح، شذا العرف). كتب النحو: (الآجرومية، الكافية، هداية النحو، قطر الندى، شرح ابن عقيل، مغني اللبيب).',
+    englishDesc: 'Authoritative Classical Texts: Sarf (Ilm us-Sighah, Mizan, Munsha\'ib, Tasrif al-Zanjani, Marah al-Arwah); Nahw (Al-Ajrumiyyah, Al-Kafiyah, Hidayat un-Nahw, Qatr an-Nada, Sharh Ibn Aqil, Mughni al-Labib).',
+    bengaliDesc: 'প্রামাণ্য মূল কিতাবসমূহ: সরফে (ইলমুস সীগাহ, মীযানুস সরফ, মুনশাআব, তাছরীফুয যানজানী, মারাহুল আরওয়াহ); নাহবে (আল-আজবুরমিয়্যাহ, আল-কাফিয়াহ, হিদায়াতুন নাহব, কাতরুন্ নাদা, শরহে ইবনে আক্বীল, মুগনীল লাবীব)।',
   },
 ];

@@ -1,0 +1,11 @@
+{
+  "primaryLiveUrl": "https://nurapp03.ai.studio",
+  "secondaryLiveUrl": "https://nurapp-subtle-arabic-grammar-morphology-anal-obbe-571087977536.asia-southeast1.run.app",
+  "localDevUrl": "http://127.0.0.1:3000",
+  "autoUpdateEnabled": true,
+  "checkUpdatesOnStart": true,
+  "checkUpdatesIntervalHours": 6,
+  "githubOwner": "",
+  "githubRepo": "",
+  "updateFeedUrl": ""
+}

@@ -4,27 +4,21 @@
  */
 
 import React from 'react';
-import {
-  BookOpen,
-  CloudSun,
-  MessageCircle,
-} from 'lucide-react';
+import { Home, CloudSun } from 'lucide-react';
 import { ExplanationLanguage } from '../types/grammar';
 import { AppFeatureMode } from './NavigationDrawer';
 
-export type BottomNavTab = 'abwab' | 'salat' | 'compass' | 'weather' | 'contact';
+export type BottomNavTab = 'home' | 'salat' | 'compass' | 'weather' | 'contact';
 
 interface BottomNavBarProps {
   activeMode: AppFeatureMode;
   onSelectFeature: (mode: AppFeatureMode) => void;
-  onOpenAbwabGuide: () => void;
   language: ExplanationLanguage;
 }
 
-export const BottomNavBar: React.FC<BottomNavBarProps> = ({
+export const BottomNavBar: React.FC<BottomNavBarProps> = React.memo(({
   activeMode,
   onSelectFeature,
-  onOpenAbwabGuide,
   language,
 }) => {
   const isEn = language === 'en';
@@ -33,128 +27,141 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   return (
     <nav
       aria-label="Bottom Navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 bg-[#060b15]/95 backdrop-blur-lg border-t border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.6)]"
+      className="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFEFA] border-t border-[#EAE2CF] shadow-[0_-1px_3px_rgba(24,36,32,0.05)] transform-gpu"
     >
-      <div className="max-w-md mx-auto px-2 h-16 flex items-center justify-between relative">
-        {/* Button 1: Abwab Guide (📖) */}
+      <div className="max-w-lg mx-auto px-2 h-16 flex items-center justify-between relative">
+        {/* Button 1: Home Hub */}
         <button
           type="button"
-          onClick={onOpenAbwabGuide}
-          className="flex-1 flex flex-col items-center justify-center py-1 group cursor-pointer transition-transform active:scale-95 text-slate-400 hover:text-amber-300"
-          title={isEn ? 'Classical Abwab Guide' : isAr ? 'دليل الأبواب الصرفية' : 'আব্বাব গাইড'}
+          onClick={() => onSelectFeature('home')}
+          className={`flex-1 flex flex-col items-center justify-center py-1 group cursor-pointer transition-colors active:scale-95 ${
+            activeMode === 'home'
+              ? 'text-[#0F3D34]'
+              : 'text-[#6A7670] hover:text-[#182420]'
+          }`}
+          title={isEn ? 'Home' : isAr ? 'الرئيسية' : 'হোম'}
         >
-          <span className="text-xl leading-none transition-transform group-hover:scale-110">📖</span>
-          <span className="text-[10px] font-medium tracking-tight mt-1 text-slate-300 group-hover:text-amber-300">
-            {isEn ? 'Abwab' : isAr ? 'الأبواب' : 'আব্বাব'}
+          <Home
+            className={`w-5 h-5 transition-colors ${
+              activeMode === 'home' ? 'text-[#0F3D34] fill-[#0F3D34]/15' : 'text-[#6A7670] group-hover:text-[#182420]'
+            }`}
+          />
+          <span
+            className={`text-[10px] tracking-tight mt-1 ${
+              activeMode === 'home' ? 'text-[#0F3D34] font-bold' : 'text-[#5C6862] font-medium'
+            }`}
+          >
+            {isEn ? 'Home' : isAr ? 'الرئيسية' : 'হোম'}
           </span>
         </button>
 
         {/* Button 2: Salat (Pray - Mosque Dome) */}
         <button
           type="button"
-          onClick={() => onSelectFeature('salat' as AppFeatureMode)}
-          className={`flex-1 flex flex-col items-center justify-center py-1 group cursor-pointer transition-transform active:scale-95 ${
-            activeMode === ('salat' as AppFeatureMode)
-              ? 'text-amber-400'
-              : 'text-slate-400 hover:text-slate-200'
+          onClick={() => onSelectFeature('salat')}
+          className={`flex-1 flex flex-col items-center justify-center py-1 group cursor-pointer transition-colors active:scale-95 ${
+            activeMode === 'salat'
+              ? 'text-[#0F3D34]'
+              : 'text-[#6A7670] hover:text-[#182420]'
           }`}
           title={isEn ? 'Salat Prayer Times' : isAr ? 'مواقيت الصلاة' : 'সালাতের সময়সূচি'}
         >
-          {/* Custom SVG Mosque Dome matching screenshot */}
           <svg
-            className={`w-5 h-5 transition-transform group-hover:scale-110 ${
-              activeMode === ('salat' as AppFeatureMode) ? 'text-amber-400 fill-amber-400/20' : 'text-slate-300'
+            className={`w-5 h-5 transition-colors ${
+              activeMode === 'salat' ? 'text-[#0F3D34]' : 'text-[#6A7670] group-hover:text-[#182420]'
             }`}
             viewBox="0 0 24 24"
             fill="currentColor"
-            stroke="currentColor"
-            strokeWidth="1.5"
           >
-            {/* Crescent on top */}
-            <path d="M12 2a1.8 1.8 0 0 1 1 1.6 1.8 1.8 0 0 1-1.6 1.8 1.8 1.8 0 0 1-1.2-.5 1.5 1.5 0 0 0 .8.2 1.5 1.5 0 0 0 1.5-1.5c0-.6-.3-1.1-.5-1.6z" />
-            {/* Dome arch */}
-            <path d="M12 5.5c-3.5 0-6 3.5-6 8.5h12c0-5-2.5-8.5-6-8.5z" />
-            {/* Mosque base */}
-            <path d="M4 14h16v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5z" />
-            {/* Door arch */}
-            <path d="M10 20v-3a2 2 0 0 1 4 0v3" />
+            <path d="M12 2.5a1 1 0 0 1 .7.3l.3.3a1.5 1.5 0 0 1-1.3 2.3 1.5 1.5 0 0 1-1.2-.6 1 1 0 0 1 .2-1.4A2 2 0 0 0 12 2.5zM12 6c-3.5 0-6 3.2-6 8v1h12v-1c0-4.8-2.5-8-6-8zm-8 10v4a1 1 0 0 0 1 1h5v-3a2 2 0 1 1 4 0v3h5a1 1 0 0 0 1-1v-4H4z" />
           </svg>
           <span
-            className={`text-[10px] font-medium tracking-tight mt-1 ${
-              activeMode === ('salat' as AppFeatureMode) ? 'text-amber-400 font-semibold' : 'text-slate-300'
+            className={`text-[10px] tracking-tight mt-1 ${
+              activeMode === 'salat' ? 'text-[#0F3D34] font-bold' : 'text-[#5C6862] font-medium'
             }`}
           >
             {isEn ? 'Pray' : isAr ? 'الصلاة' : 'সালাত'}
           </span>
         </button>
 
-        {/* Button 3 (CENTER ELEVATED): App Logo + Qibla Compass */}
-        <div className="relative -top-5 flex flex-col items-center justify-center px-1">
+        {/* Button 3 (CENTER): App Logo + Qibla Compass */}
+        <div className="relative -top-3.5 flex flex-col items-center justify-center px-2">
           <button
             type="button"
-            onClick={() => onSelectFeature('compass' as AppFeatureMode)}
-            className={`w-14 h-14 rounded-full p-1 bg-gradient-to-tr from-[#2d1b2a] via-[#1a2238] to-[#3a2034] border-2 shadow-[0_4px_16px_rgba(0,0,0,0.8)] flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer ${
-              activeMode === ('compass' as AppFeatureMode)
-                ? 'border-amber-400 shadow-amber-500/30'
-                : 'border-amber-300/60 hover:border-amber-300'
+            onClick={() => onSelectFeature('compass')}
+            className={`w-13 h-13 rounded-full p-0.5 bg-gradient-to-tr from-[#0F3D34] via-[#C48B28] to-[#0F3D34] shadow-sm flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer ${
+              activeMode === 'compass'
+                ? 'ring-2 ring-[#0F3D34] ring-offset-2 ring-offset-[#FFFEFA]'
+                : ''
             }`}
             title={isEn ? 'Qibla Compass' : isAr ? 'بوصلة القبلة' : 'কিবলা কম্পাস'}
             aria-label="Qibla Compass"
           >
-            {/* App Circular Emblem */}
-            <div className="w-full h-full rounded-full overflow-hidden bg-[#2c1d29] flex items-center justify-center">
+            <div className="w-full h-full rounded-full overflow-hidden bg-[#311D2B] flex items-center justify-center">
               <img
-                src="/assets/aistudio/20261031_171524_0000_798e640e.png"
+                src="/assets/tiles/noor-logo-sm.png"
                 alt="Noor Compass"
-                className="w-full h-full object-cover scale-[1.38] rounded-full select-none"
+                decoding="async"
+                className="w-full h-full object-cover rounded-full select-none"
               />
             </div>
           </button>
           <span
-            className={`text-[10px] font-semibold tracking-tight mt-0.5 ${
-              activeMode === ('compass' as AppFeatureMode) ? 'text-amber-400' : 'text-slate-300'
+            className={`text-[10px] tracking-tight mt-0.5 ${
+              activeMode === 'compass' ? 'text-[#0F3D34] font-bold' : 'text-[#5C6862] font-semibold'
             }`}
           >
             {isEn ? 'Compass' : isAr ? 'القبلة' : 'কিবলা'}
           </span>
         </div>
 
-        {/* Button 4: Weather (CloudSun) */}
+        {/* Button 4: Weather */}
         <button
           type="button"
-          onClick={() => onSelectFeature('weather' as AppFeatureMode)}
-          className={`flex-1 flex flex-col items-center justify-center py-1 group cursor-pointer transition-transform active:scale-95 ${
-            activeMode === ('weather' as AppFeatureMode)
-              ? 'text-amber-400'
-              : 'text-slate-400 hover:text-slate-200'
+          onClick={() => onSelectFeature('weather')}
+          className={`flex-1 flex flex-col items-center justify-center py-1 group cursor-pointer transition-colors active:scale-95 ${
+            activeMode === 'weather'
+              ? 'text-[#0F3D34]'
+              : 'text-[#6A7670] hover:text-[#182420]'
           }`}
           title={isEn ? 'Live Weather' : isAr ? 'الطقس الحالي' : 'আবহাওয়া'}
         >
-          <CloudSun className="w-5 h-5 text-slate-300 transition-transform group-hover:scale-110" />
+          <CloudSun
+            className={`w-5 h-5 transition-colors ${
+              activeMode === 'weather' ? 'text-[#0F3D34]' : 'text-[#6A7670] group-hover:text-[#182420]'
+            }`}
+          />
           <span
-            className={`text-[10px] font-medium tracking-tight mt-1 ${
-              activeMode === ('weather' as AppFeatureMode) ? 'text-amber-400 font-semibold' : 'text-slate-300'
+            className={`text-[10px] tracking-tight mt-1 ${
+              activeMode === 'weather' ? 'text-[#0F3D34] font-bold' : 'text-[#5C6862] font-medium'
             }`}
           >
             {isEn ? 'Weather' : isAr ? 'الطقس' : 'আবহাওয়া'}
           </span>
         </button>
 
-        {/* Button 5: Advice & Contact (💭) */}
+        {/* Button 5: Advice & Contact */}
         <button
           type="button"
-          onClick={() => onSelectFeature('contact' as AppFeatureMode)}
-          className={`flex-1 flex flex-col items-center justify-center py-1 group cursor-pointer transition-transform active:scale-95 ${
-            activeMode === ('contact' as AppFeatureMode)
-              ? 'text-amber-400'
-              : 'text-slate-400 hover:text-slate-200'
+          onClick={() => onSelectFeature('contact')}
+          className={`flex-1 flex flex-col items-center justify-center py-1 group cursor-pointer transition-colors active:scale-95 ${
+            activeMode === 'contact'
+              ? 'text-[#0F3D34]'
+              : 'text-[#6A7670] hover:text-[#182420]'
           }`}
           title={isEn ? 'Advices & Contact Us' : isAr ? 'نصائح وتواصل' : 'পরামর্শ ও মতামত'}
         >
-          <span className="text-xl leading-none transition-transform group-hover:scale-110">💭</span>
+          <img
+            src="/assets/aistudio/download_27a5cab2.png"
+            alt=""
+            aria-hidden="true"
+            className={`w-5 h-5 object-contain select-none pointer-events-none transition-opacity ${
+              activeMode === 'contact' ? 'opacity-100' : 'opacity-70 group-hover:opacity-100'
+            }`}
+          />
           <span
-            className={`text-[10px] font-medium tracking-tight mt-1 ${
-              activeMode === ('contact' as AppFeatureMode) ? 'text-amber-400 font-semibold' : 'text-slate-300'
+            className={`text-[10px] tracking-tight mt-1 ${
+              activeMode === 'contact' ? 'text-[#0F3D34] font-bold' : 'text-[#5C6862] font-medium'
             }`}
           >
             {isEn ? 'Advice' : isAr ? 'نصائح' : 'পরামর্শ'}
@@ -163,4 +170,4 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
       </div>
     </nav>
   );
-};
+});

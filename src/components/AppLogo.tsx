@@ -7,7 +7,7 @@ import React from 'react';
 import { ExplanationLanguage } from '../types/grammar';
 
 interface AppLogoProps {
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   showSubtitle?: boolean;
   language?: ExplanationLanguage;
   className?: string;
@@ -21,34 +21,57 @@ interface AppLogoProps {
  * - Elegant Arabic calligraphy "نور" with stylized loop and dots
  * - "knowledge" subtitle in refined typography
  */
-export const AppLogoIcon: React.FC<{ size?: 'sm' | 'md' | 'lg'; className?: string }> = ({
-  size = 'md',
-  className = '',
-}) => {
-  const dimension = size === 'sm' ? 36 : size === 'lg' ? 56 : 44;
+export const AppLogoIcon: React.FC<{
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  className?: string;
+}> = React.memo(({ size = 'md', className = '' }) => {
+  const dimension =
+    size === 'xs'
+      ? 28
+      : size === 'sm'
+      ? 36
+      : size === 'lg'
+      ? 56
+      : size === 'xl'
+      ? 80
+      : size === '2xl'
+      ? 112
+      : 44;
+
+  const logoSrc =
+    size === 'xs' || size === 'sm' || size === 'md'
+      ? '/assets/tiles/noor-logo-sm.png'
+      : '/assets/noor-logo-clean.png';
 
   return (
     <div
       className={`relative flex items-center justify-center shrink-0 ${className}`}
       style={{ width: dimension, height: dimension }}
     >
-      {/* Ambient plum/champagne soft glow */}
-      <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#3f2137]/70 via-[#5a2e4e]/40 to-amber-400/20 blur-[6px] transform scale-110 pointer-events-none" />
+      {/* Subtle warm champagne glow (zero GPU blur filter cost in sticky header) */}
+      <div
+        className="absolute inset-0 rounded-full transform scale-125 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(232,201,126,0.45) 0%, rgba(250,243,227,0.3) 52%, transparent 74%)',
+        }}
+      />
 
       {/* Circular Emblem Container */}
-      <div className="relative w-full h-full rounded-full overflow-hidden border border-amber-300/40 shadow-[0_2px_10px_rgba(0,0,0,0.65)] bg-[#2c1d29] flex items-center justify-center">
+      <div className="relative w-full h-full rounded-full overflow-hidden border border-[#D4A243]/55 shadow-sm bg-[#311D2B] flex items-center justify-center">
         <img
-          src="/assets/aistudio/20261031_171524_0000_798e640e.png"
+          src={logoSrc}
           alt="نور Knowledge Logo"
-          className="w-full h-full object-cover scale-[1.38] rounded-full select-none"
+          className="w-full h-full object-cover rounded-full select-none"
           loading="eager"
+          decoding="async"
         />
       </div>
     </div>
   );
-};
+});
 
-export const AppLogo: React.FC<AppLogoProps> = ({
+export const AppLogo: React.FC<AppLogoProps> = React.memo(({
   size = 'md',
   className = '',
   onClick,
@@ -58,10 +81,11 @@ export const AppLogo: React.FC<AppLogoProps> = ({
       type="button"
       onClick={onClick}
       className={`flex items-center select-none cursor-pointer focus:outline-none transition-transform hover:scale-105 active:scale-95 ${className}`}
-      title="نور"
+      title="نور - Click to view Intro"
       aria-label="نور Logo"
     >
       <AppLogoIcon size={size} />
     </button>
   );
-};
+});
+

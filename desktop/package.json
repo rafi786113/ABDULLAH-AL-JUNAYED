@@ -1,0 +1,26 @@
+{
+  "name": "noor-desktop",
+  "productName": "Noor",
+  "version": "1.0.0",
+  "description": "Noor - Islamic Companion & Arabic Grammar Studio for Windows",
+  "author": "Noor App",
+  "license": "Apache-2.0",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dev": "NOOR_USE_LOCAL_DEV=1 electron .",
+    "check": "node --check main.cjs && node --check preload.cjs && node --check electron-builder.config.cjs && node --check scripts/build-nsis-linux.mjs",
+    "build:exe": "node scripts/build-nsis-linux.mjs",
+    "dist:win": "electron-builder --config electron-builder.config.cjs --win nsis --publish never",
+    "dist:win:dir": "electron-builder --config electron-builder.config.cjs --win dir --publish never",
+    "dist:win:portable": "electron-builder --config electron-builder.config.cjs --win portable --publish never",
+    "publish:win": "electron-builder --config electron-builder.config.cjs --win nsis --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.8.0",
+    "electron-builder": "^26.18.0"
+  }
+}
